@@ -1,28 +1,29 @@
 # Diagram spec: sizes in pt, one drawing per step (see tools/diagram.py for every element).
-size: [828, 210]
+# The step captions take the bottom 40 pt of the canvas: drawings stay above y = 180.
+size: [828, 220]
 steps:
   - caption: "One source file."
     draw:
-      - box: [0, 55, 220, 100]
+      - box: [0, 30, 220, 110]
         style: dark
         title: "slides.qmd"
         sub: "text + blocks"
   - caption: "Quarto renders it with the charter."
     draw:
-      - flow: [[220, 105], [304, 105]]
-      - box: [304, 55, 220, 100]
+      - flow: [[220, 85], [290, 85]]
+      - box: [290, 30, 220, 110]
         style: blue
         title: "quarto render"
         sub: "charter extension"
   - caption: "Three files, same slides."
     draw:
-      - flow: [[524, 105], [608, 105]]
-      - box: [608, 0, 220, 60]
+      - flow: [[510, 85], [580, 85]]
+      - box: [580, 0, 248, 46]
         style: tint
         title: "slides.pptx"
-      - box: [608, 75, 220, 60]
+      - box: [580, 62, 248, 46]
         style: tint
         title: "slides.pdf"
-      - box: [608, 150, 220, 60]
+      - box: [580, 124, 248, 46]
         style: tint
         title: "slides.html"

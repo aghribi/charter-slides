@@ -3,9 +3,14 @@
 --           and the template footer inside every slide.
 -- beamer: loads the charter theme from the extension and passes it the deck footer.
 
+-- extension files by path relative to the deck folder, with forward slashes: revealjs (mirrored into build/ by the
+-- deck's `resources:`) and LaTeX both run there, and \usepackage takes no spaces or Windows separators
+local function ext_rel(p)
+  local s = p:gsub("\\", "/")
+  return s:match("(_extensions/.*)$") or s
+end
 local bg = quarto.utils.resolve_path("backgrounds")
--- revealjs: path relative to the project, mirrored into build/ by the deck's `resources:`
-local bg_rel = bg:match("(_extensions/.*)$") or bg
+local bg_rel = ext_rel(bg)
 -- "contain", not "cover": reveal letterboxes the 16:9 slide in the window, and the background must sit in the same box
 -- (with "cover" a 16:10 screen crops the template's sides, logo included)
 
@@ -57,8 +62,8 @@ function Meta(meta)
     local tsa = meta["title-slide-attributes"]
     local title_bg = tsa and tsa["data-background-image"] and pandoc.utils.stringify(tsa["data-background-image"])
     quarto.doc.include_text("in-header", table.concat({
-      "\\def\\brandbgdir{" .. bg .. "}",
-      "\\usepackage{" .. quarto.utils.resolve_path("beamerthemecharter") .. "}",
+      "\\def\\brandbgdir{" .. bg_rel .. "}",
+      "\\usepackage{" .. ext_rel(quarto.utils.resolve_path("beamerthemecharter")) .. "}",
       "\\renewcommand\\brandfooter{" .. footer .. "}",
       eyebrow and ("\\def\\brandeyebrow{" .. tex_esc(eyebrow) .. "}") or "",
       title_bg and ("\\def\\brandtitlebg{" .. title_bg .. "}") or "",

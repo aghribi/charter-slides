@@ -7,6 +7,7 @@
   diagram.py [deck_dir]        default: the current directory (Quarto runs it from the project)
 
 A spec is a YAML file: `size: [w, h]` in pt and `steps:`, each with an optional `caption:` and a `draw:` list.
+A caption is a band over the bottom 40 pt of the canvas (CAPTION_H): keep drawings above it.
 `ground: dark` draws it for a reverse-contrast `.lead` slide without clicks: light text, translucent boxes.
 Steps stack: what a step draws stays until a later step paints over it, so a `clear:` or a full-canvas image
 swaps the picture and a caption replaces the previous one. Elements:
