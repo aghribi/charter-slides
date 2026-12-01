@@ -11,10 +11,9 @@ Indico.
 A talk at the same event is written in links.yml as
 `[talk, <contribution URL>]`, with an optional third field n that
 ties it to the n-th `.sync` point, like the fourth field of the other
-kinds. Speaker,
-title, day, time and room come from the event's public export
-(`/export/event/<id>.json?detail=contributions`), fetched once per
-event.
+kinds. Speaker, title, day, time and room come from the event's public
+export (`/export/event/<id>.json?detail=contributions`), fetched once
+per event.
 
 Writes `_talks.json` (contribution URL -> label, title, start, room),
 read by links.lua and pptx_links.py, and `_talks.qmd`, a "Related talks
