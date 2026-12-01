@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["numpy>=1.26", "pillow>=10", "python-pptx>=1.0", "pyyaml>=6"]
+# dependencies = ["numpy>=1.26", "pillow>=10", "python-pptx>=1.0", "pyyaml>=6", "resvg-py>=0.5"]
 # ///
 """Project graphical charter for Quarto decks (pptx, beamer, revealjs) built from the project's own pptx template.
 
@@ -511,10 +511,11 @@ $presentation-font-size-root: {px(geo['body_size'] * 0.8)};
 
 def write_icons(brand, ext):
     """Link strip icons: SVG for revealjs (currentColor), PNG in the charter colour for pptx and beamer."""
+    from diagram import svg_render  # here: diagram.py imports this module
     shutil.copytree(HERE / "icons", ext / "icons")
     for svg in (ext / "icons").glob("*.svg"):
-        subprocess.run(["rsvg-convert", "-w", "96", "-o", str(svg.with_suffix(".png"))], check=True,
-                       input=svg.read_text().replace("currentColor", f"#{colors(brand)['secondary']}").encode())
+        svg_render(svg.read_text().replace("currentColor", f"#{colors(brand)['secondary']}").encode(),
+                   svg.with_suffix(".png"), 96)
 
 
 def write_extension(cfg, ext):

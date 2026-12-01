@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["python-pptx>=1.0", "pyyaml>=6"]
+# dependencies = ["pillow>=10", "python-pptx>=1.0", "pyyaml>=6", "resvg-py>=0.5"]
 # ///
 """Quarto post-render step: draw tiles, cards, steps and diagrams in the deck's pptx as PowerPoint shapes.
 

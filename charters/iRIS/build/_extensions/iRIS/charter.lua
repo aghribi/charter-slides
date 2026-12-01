@@ -226,7 +226,8 @@ local function diagram(div)
     local size = div.attributes.links and "width=\\linewidth,height=0.66\\paperheight,keepaspectratio" or "width=\\linewidth"
     for n = 0, steps - 1 do  -- the last step stays, under a `.spotlight` that may follow
       out[#out + 1] = string.format("\\includegraphics<%d%s>[%s]{%s}", n + 1, n == steps - 1 and "-" or "", size,
-                                    deck_file("_diagrams/" .. stem .. "-" .. n .. ".pdf"))
+                                    -- no extension: diagram.py writes a .pdf, or a .png without rsvg-convert
+                                    deck_file("_diagrams/" .. stem .. "-" .. n))
     end
     last_step = steps
     return pandoc.RawBlock("latex", table.concat(out, "\n"))

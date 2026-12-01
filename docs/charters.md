@@ -7,7 +7,7 @@ Writing decks needs only the built charter (`charters/<P>/build/`), committed in
 Rebuilding a charter needs:
 
 - macOS with Microsoft PowerPoint (it renders the backgrounds)
-- poppler (`brew install poppler`) and rsvg-convert (`brew install librsvg`)
+- poppler (`brew install poppler`); rsvg-convert (`brew install librsvg`) for vector icons, optional
 - the charter's fonts installed, so PowerPoint draws them
 
 ## Files

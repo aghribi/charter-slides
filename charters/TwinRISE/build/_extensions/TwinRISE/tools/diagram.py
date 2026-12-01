@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pillow>=10", "python-pptx>=1.0", "pyyaml>=6"]
+# dependencies = ["pillow>=10", "python-pptx>=1.0", "pyyaml>=6", "resvg-py>=0.5"]
 # ///
 """Quarto pre-render step: turn the deck's `.diagram` specs into drawings, and fetch the icons the deck names.
 
@@ -23,7 +23,7 @@ swaps the picture and a caption replaces the previous one. Elements:
   veil: [x, y, w, h]   white at 50 % over what is drawn (alpha:, radius:): dims a card
 
 Lists the `.sync` figures that need a frame in `_diagrams/frames.json`. Writes `_diagrams/<name>.svg` (revealjs, inline, steps as fragments), `_diagrams/<name>-<n>.pdf` (beamer, one per
-step). pptx_components.py draws the same primitives as PowerPoint shapes. `prims()` is the one layout.
+step; .png without rsvg-convert). pptx_components.py draws the same primitives as PowerPoint shapes. `prims()` is the one layout.
 """
 import base64, json, math, pathlib, re, shutil, subprocess, sys, urllib.request
 from html import escape
@@ -57,8 +57,28 @@ def reverse(col):
                   "secondary": light, "edge": mix("FFFFFF", col["foreground"], 0.35), "glass": True}
 
 
+def svg_render(svg, out, px=None):
+    """SVG bytes to `out`: a PNG `px` wide, or for a .pdf the drawing at its own size. rsvg-convert when installed;
+    else resvg (a Python wheel, no install step), which writes a transparent PNG at 4x next to the .pdf name
+    instead: LaTeX takes either (charter.lua names no extension); sharp on a slide, not vector."""
+    out = pathlib.Path(out)
+    pdf = out.suffix == ".pdf"
+    if shutil.which("rsvg-convert"):
+        size = ["-f", "pdf"] if pdf else ["-w", str(px), "--keep-aspect-ratio"]
+        subprocess.run(["rsvg-convert", *size, "-o", out], input=svg, check=True)
+        if pdf:
+            out.with_suffix(".png").unlink(missing_ok=True)
+        return
+    import resvg_py
+    png = resvg_py.svg_to_bytes(svg_string=svg.decode(), **({"zoom": 4} if pdf else {"width": px}))
+    if pdf:  # one of the two per step, or LaTeX may take a stale one
+        out.unlink(missing_ok=True)
+        out = out.with_suffix(".png")
+    out.write_bytes(png)
+
+
 def rasterise(ddir, path, color=None, px=1024):
-    """Path of a PNG for an image file; svg goes through rsvg-convert, `color` fills in an icon's currentColor."""
+    """Path of a PNG for an image file; svg goes through svg_render, `color` fills in an icon's currentColor."""
     src = ddir / path
     if src.suffix.lower() != ".svg":
         return src
@@ -66,7 +86,7 @@ def rasterise(ddir, path, color=None, px=1024):
     out.parent.mkdir(parents=True, exist_ok=True)
     if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
         svg = src.read_bytes().replace(b"currentColor", b"#" + color.encode()) if color else src.read_bytes()
-        subprocess.run(["rsvg-convert", "-w", str(px), "--keep-aspect-ratio", "-o", out], input=svg, check=True)
+        svg_render(svg, out, px)
     return out
 
 
@@ -225,7 +245,7 @@ def svg_prim(p, faces, live):
 
 
 def svg(spec, lay, faces, upto=None):
-    """upto=None: every step, live (fragments, motion). upto=n: steps 0..n, static, for rsvg-convert."""
+    """upto=None: every step, live (fragments, motion). upto=n: steps 0..n, static, for svg_render."""
     W, H = spec["size"]
     live = upto is None
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" class="dia" viewBox="0 0 {W} {H}" width="{W}" height="{H}">']
@@ -270,9 +290,6 @@ def main(ddir):
     srcs, icons, figs = deck_specs(ddir)
     if not srcs and not icons and not figs:
         return
-    if not shutil.which("rsvg-convert"):
-        sys.exit("diagram.py: this deck has diagrams, icons or figures to draw and needs rsvg-convert on the PATH "
-                 "(install: see the charter-slides README)")
     cfg, brand, _, _ = deck_charter(ddir)
     col = palette(brand)
     fb = cfg.get("font_fallbacks", {})
@@ -295,7 +312,7 @@ def main(ddir):
         (ddir / OUT / f"{stem}.svg").write_text(svg(spec, lay, faces))
         (ddir / OUT / f"{stem}.steps").write_text(str(len(lay)))
         for n in range(len(lay)):
-            subprocess.run(["rsvg-convert", "-f", "pdf", "-o", ddir / OUT / f"{stem}-{n}.pdf"], input=svg(spec, lay, faces, upto=n).encode(), check=True)
+            svg_render(svg(spec, lay, faces, upto=n).encode(), ddir / OUT / f"{stem}-{n}.pdf")
 
 
 if __name__ == "__main__":

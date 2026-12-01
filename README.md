@@ -11,14 +11,14 @@ Built on [Quarto](https://quarto.org).
 
 ## Install
 
-Four tools, once per computer.
+Three tools, once per computer, and one optional.
 
 | Tool | Used for | macOS | Windows | Linux (Debian, Ubuntu) |
 |---|---|---|---|---|
 | Quarto | rendering | `brew install --cask quarto` | `winget install --id Posit.Quarto --exact` | `.deb` from [quarto.org](https://quarto.org/docs/get-started/) |
 | uv | Python steps | `brew install uv` | `winget install --id astral-sh.uv --exact` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
 | TinyTeX | the PDF | `quarto install tinytex` | `quarto install tinytex` | `quarto install tinytex` |
-| rsvg-convert | diagrams, icons | `brew install librsvg` | `choco install rsvg-convert` (see note) | `sudo apt install librsvg2-bin` |
+| rsvg-convert (optional) | vector diagrams in the PDF | `brew install librsvg` | skip it | `sudo apt install librsvg2-bin` |
 
 Then the fonts of the charter you use:
 
@@ -38,12 +38,9 @@ Check the install:
 ```sh
 quarto check
 uv --version
-rsvg-convert --version
 ```
 
-**Windows note.** `choco` needs [Chocolatey](https://chocolatey.org/install).
-Its rsvg-convert package is an old build (2.40); it has not been tested with this repository.
-Without rsvg-convert, decks render as long as they have no `.diagram`, no `icon=` and no SVG figure.
+Without rsvg-convert, diagrams and icons are drawn by a Python package that uv fetches on its own; diagrams in the PDF are then high-resolution images instead of vector drawings.
 
 ## Make a deck
 
@@ -61,7 +58,7 @@ quarto render slides.qmd
 - One format only: `quarto render slides.qmd --to TwinRISE-pptx` (or `-beamer`, `-revealjs`).
 - Live preview of the web slides while editing: `quarto preview slides.qmd --to TwinRISE-revealjs`.
 
-The deck folder is self-contained: copy or zip it, it renders on any computer with the four tools.
+The deck folder is self-contained: copy or zip it, it renders on any computer with the three tools.
 To share the web slides, share the whole `build/` folder (the HTML needs `slides_files/` and `_extensions/`).
 
 Open the starter deck in all three formats before writing: it shows each building block.
