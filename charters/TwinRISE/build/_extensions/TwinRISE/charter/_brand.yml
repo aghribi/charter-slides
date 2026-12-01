@@ -1,0 +1,54 @@
+# TwinRISE graphical charter. Source: WP6 brand kit, quarto/_brand.yml and "TwinRISE Graphic Charter" v1.0
+# (September 2026). mist is the charter's secondary text on dark, rgba(255,255,255,.66) on ink, made opaque.
+meta:
+  name: TwinRISE
+  link: https://twinrise.eu
+color:
+  palette:
+    ink: "#0E1B3D"
+    blue: "#1A2E5C"
+    blue-2: "#24407E"
+    paper: "#F7F6F1"
+    paper-2: "#EEEDE5"
+    green: "#47C27D"
+    green-deep: "#2E9D62"
+    gold: "#FFC857"
+    gold-deep: "#CAA033"
+    slate: "#676E81"
+    mist: "#ADB1BD"
+  background: paper
+  foreground: ink
+  primary: blue
+  secondary: green-deep
+  tertiary: gold
+  success: green-deep
+  warning: gold-deep
+  light: paper-2
+  dark: ink
+typography:
+  fonts:
+    - family: Montserrat
+      source: google
+      weight: [600, 700, 800]
+    - family: Open Sans
+      source: google
+      weight: [400, 600]
+    - family: Space Mono
+      source: google
+      weight: [400, 700]
+  base:
+    family: Open Sans
+    line-height: 1.5
+  headings:
+    family: Montserrat
+    weight: 800
+    color: ink
+    line-height: 1.05
+  monospace: Space Mono
+  link:
+    color: blue
+logo:
+  images:
+    mark: assets/twinrise_logo.svg
+  small: mark
+  medium: mark

@@ -1,0 +1,41 @@
+<svg width="200" height="150" viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="digitalTwinGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1A2E5C"></stop>
+                    <stop offset="100%" stop-color="#47C27D"></stop>
+                </linearGradient>
+                <linearGradient id="aiConnectionGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#FFC857"></stop>
+                    <stop offset="100%" stop-color="#1A2E5C"></stop>
+                </linearGradient>
+            </defs>
+
+            <line x1="40" y1="100" x2="40" y2="140" stroke="#1A2E5C" stroke-width="0.2" opacity="0.1"></line>
+            <line x1="80" y1="100" x2="80" y2="140" stroke="#1A2E5C" stroke-width="0.2" opacity="0.1"></line>
+            <line x1="120" y1="100" x2="120" y2="140" stroke="#1A2E5C" stroke-width="0.2" opacity="0.1"></line>
+            <line x1="160" y1="100" x2="160" y2="140" stroke="#1A2E5C" stroke-width="0.2" opacity="0.1"></line>
+
+
+            <circle cx="75" cy="70" r="40" fill="#1A2E5C"></circle>
+            <circle cx="65" cy="60" r="10" fill="#FFFFFF" opacity="0.15"></circle>
+
+            <circle cx="125" cy="70" r="40" fill="url(#digitalTwinGradient)" opacity="0.7"></circle>
+            <circle cx="125" cy="70" r="30" stroke="#FFFFFF" stroke-width="0.5" opacity="0.3" fill="none"></circle>
+            <circle cx="125" cy="70" r="20" stroke="#FFFFFF" stroke-width="0.5" opacity="0.2" fill="none"></circle>
+
+            <circle cx="100" cy="70" r="28" fill="#FFC857" opacity="0.15"></circle> 
+            <line x1="75" y1="70" x2="125" y2="70" stroke="url(#aiConnectionGradient)" stroke-width="2" stroke-linecap="round"></line>
+            <circle cx="100" cy="70" r="5" fill="#FFC857"></circle> 
+
+            <line x1="60" y1="55" x2="110" y2="55" stroke="#FFC857" stroke-width="1.5" opacity="0.8" stroke-dasharray="3 2"></line>
+            <circle cx="60" cy="55" r="3" fill="#FFC857"></circle>
+            <circle cx="110" cy="55" r="3" fill="#FFC857"></circle>
+
+            <line x1="90" y1="85" x2="140" y2="85" stroke="#FFC857" stroke-width="1.5" opacity="0.8" stroke-dasharray="3 2"></line>
+            <circle cx="90" cy="85" r="3" fill="#FFC857"></circle>
+            <circle cx="140" cy="85" r="3" fill="#FFC857"></circle>
+            
+            <path d="M100 20 L90 40 L110 40 Z" fill="#47C27D"></path>
+            <path d="M100 20 C 105 15, 110 10, 110 0 L90 0 C90 10, 95 15, 100 20 Z" fill="#47C27D" opacity="0.5"></path>
+            <circle cx="100" cy="10" r="3" fill="#FFFFFF" opacity="0.7"></circle> 
+        </svg>

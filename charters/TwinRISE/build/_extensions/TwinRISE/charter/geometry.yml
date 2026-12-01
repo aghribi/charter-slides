@@ -1,0 +1,107 @@
+slide:
+  w: 960.0
+  h: 540.0
+title_size: 30.0
+body_size: 16.0
+title:
+  title:
+    x: 52.0
+    y: 160.0
+    w: 600.0
+    h: 140.0
+    size: 54.0
+    color: F7F6F1
+    align: l
+  body:
+    x: 52.0
+    y: 306.0
+    w: 600.0
+    h: 90.0
+    size: 18.0
+    color: 47C27D
+    align: l
+section:
+  title:
+    x: 52.0
+    y: 232.0
+    w: 760.0
+    h: 130.0
+    size: 44.0
+    color: F7F6F1
+    align: l
+  body:
+    x: 52.0
+    y: 372.0
+    w: 760.0
+    h: 60.0
+    size: 16.0
+    color: 47C27D
+    align: l
+  center:
+    x: 52.0
+    y: 502.0
+    w: 600.0
+    h: 18.0
+    size: 8.5
+    color: ADB1BD
+    align: l
+  right:
+    x: 808.0
+    y: 502.0
+    w: 100.0
+    h: 18.0
+    size: 8.5
+    color: ADB1BD
+    align: r
+content:
+  title:
+    x: 52.0
+    y: 100.0
+    w: 856.0
+    h: 44.0
+    align: l
+  body:
+    x: 52.0
+    y: 176.0
+    w: 856.0
+    h: 300.0
+    align: l
+  center:
+    x: 52.0
+    y: 502.0
+    w: 600.0
+    h: 18.0
+    size: 8.5
+    color: 676E81
+    align: l
+  right:
+    x: 808.0
+    y: 502.0
+    w: 100.0
+    h: 18.0
+    size: 8.5
+    color: 676E81
+    align: r
+  mark:
+    x: 52.0
+    y: 15.0
+    w: 20.4
+    h: 22.0
+    file: mark.png
+plain:
+  center:
+    x: 52.0
+    y: 502.0
+    w: 600.0
+    h: 18.0
+    size: 8.5
+    color: 676E81
+    align: l
+  right:
+    x: 808.0
+    y: 502.0
+    w: 100.0
+    h: 18.0
+    size: 8.5
+    color: 676E81
+    align: r

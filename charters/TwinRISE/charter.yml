@@ -1,0 +1,16 @@
+# How TwinRISE-template.pptx maps onto Quarto decks. Regenerate the template, then rebuild:
+#   uv run make_template.py && uv run ../../tools/charter.py build .
+name: TwinRISE
+template: TwinRISE-template.pptx
+# the template carries pandoc's layout names, no aliases needed
+layouts:
+  title: Title Slide
+  section: Section Header
+  content: Title and Content
+  plain: Blank
+# the symbol of the top-left lockup, for slides that move it (`logo=`)
+mark: TwinRISE symbol
+# LaTeX takes the first installed face (fonts/ in this folder); charter 04 fallbacks after it
+font_fallbacks:
+  headings: [Montserrat ExtraBold, Montserrat, Arial Black, Arial, DejaVu Sans]
+  base: [Open Sans, Arial, DejaVu Sans]

@@ -1,0 +1,42 @@
+# iRIS graphical charter. Source: iRIS-ppt-template-v1.0.pptx master and layouts (the theme xml is stock Office, ignore it).
+# Navy, paper, ink and tint added for the WP2 restyle (style study, 2026-10-29): navy title and section slides,
+# paper content slides with ink body text. The pptx keeps the template fonts (Arial Nova Cond, Arial);
+# revealjs loads the Google faces below, beamer falls back through charter.yml font_fallbacks.
+meta:
+  name: iRIS
+  link: https://www.irisproject.eu
+color:
+  palette:
+    iris-blue: "#0055A5"
+    iris-blue-title: "#1F679E"
+    iris-green: "#5DB869"
+    iris-green-mid: "#9DD493"
+    iris-green-light: "#DDF0BD"
+    iris-navy: "#0B2A4A"
+    iris-paper: "#FAFBF7"
+    iris-ink: "#14233A"
+    iris-tint: "#EEF5E6"
+    iris-mist: "#BFD3E6"
+    iris-slate: "#4A5568"
+  foreground: iris-ink
+  background: iris-paper
+  primary: iris-blue
+  secondary: iris-green
+typography:
+  fonts:
+    - family: Archivo Narrow
+      source: google
+      weight: [400, 600, 700]
+    - family: Public Sans
+      source: google
+      weight: [300, 400, 600, 800]
+  base:
+    family: Public Sans
+  headings:
+    family: Archivo Narrow
+    color: iris-blue
+logo:
+  images:
+    logo: iris_logo.png
+    watermark: iris_watermark.png
+  medium: logo

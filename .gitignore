@@ -1,0 +1,14 @@
+__pycache__/
+.ruff_cache/
+.DS_Store
+~$*
+# deck outputs and render scratch
+build/
+!charters/*/build/
+_reference.pptx
+_components.json
+_diagrams/
+_icons/
+_talks.json
+_talks.qmd
+.quarto/

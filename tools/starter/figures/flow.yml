@@ -1,0 +1,28 @@
+# Diagram spec: sizes in pt, one drawing per step (see tools/diagram.py for every element).
+size: [828, 210]
+steps:
+  - caption: "One source file."
+    draw:
+      - box: [0, 55, 220, 100]
+        style: dark
+        title: "slides.qmd"
+        sub: "text + blocks"
+  - caption: "Quarto renders it with the charter."
+    draw:
+      - flow: [[220, 105], [304, 105]]
+      - box: [304, 55, 220, 100]
+        style: blue
+        title: "quarto render"
+        sub: "charter extension"
+  - caption: "Three files, same slides."
+    draw:
+      - flow: [[524, 105], [608, 105]]
+      - box: [608, 0, 220, 60]
+        style: tint
+        title: "slides.pptx"
+      - box: [608, 75, 220, 60]
+        style: tint
+        title: "slides.pdf"
+      - box: [608, 150, 220, 60]
+        style: tint
+        title: "slides.html"

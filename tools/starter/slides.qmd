@@ -1,0 +1,115 @@
+---
+eyebrow: "Starter deck"
+title: "One source, three formats"
+subtitle: "PowerPoint, PDF and web slides from one text file"
+author: "Your Name"
+institute: "Your institution"
+footer: "Your Name / Event, place, date"
+duration: 10
+format:
+  CHARTER-pptx: default
+  CHARTER-beamer: default
+  CHARTER-revealjs: default
+---
+
+# How it works
+
+## What you write
+
+::: {.cards}
+::: {.card icon="file-text"}
+Plain text
+
+Slides are Markdown in `slides.qmd`: a `##` heading starts a slide.
+:::
+
+::: {.card icon="layout-grid"}
+Building blocks
+
+Cards, tiles, steps and diagrams, written as short blocks.
+:::
+
+::: {.card .accent icon="palette"}
+No styling
+
+Colours, fonts and logos come from the project charter.
+:::
+:::
+
+::: {.notes}
+Speaker notes go here. They show in PowerPoint's notes pane and in the web presenter view (press `s`).
+:::
+
+## What you get
+
+::: {.tiles}
+::: {.tile}
+[3]{.num}
+formats from one render
+:::
+
+::: {.tile}
+[1]{.num}
+source file to edit
+:::
+
+::: {.tile}
+[0]{.num}
+manual restyling
+:::
+:::
+
+## How a render runs
+
+::: {.steps .build}
+::: {.step}
+Edit `slides.qmd`
+:::
+
+::: {.step}
+Run `quarto render slides.qmd`
+:::
+
+::: {.step}
+Open `build/slides.pptx`, `slides.pdf` or `slides.html`
+:::
+:::
+
+::: {.takeaway}
+Edit the text, render again: all three formats follow.
+:::
+
+# Building blocks
+
+## Two columns
+
+:::: {.columns}
+::: {.column}
+Text on the left, a list on the right.
+A column holds one block: a paragraph, a list or one image.
+:::
+
+::: {.column}
+- Short points
+- One idea each
+- Details go to the notes
+:::
+::::
+
+## A table
+
+| Block | Markup |
+|---|---|
+| Cards | `.cards` |
+| Number tiles | `.tiles` |
+| Numbered steps | `.steps` |
+| Diagram | `.diagram` |
+
+## A diagram
+
+::: {.diagram src="figures/flow.yml"}
+:::
+
+## The message of a part {.lead}
+
+A lead slide opens a part: dark ground, one sentence.

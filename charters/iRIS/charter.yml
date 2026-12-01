@@ -1,0 +1,85 @@
+# How the iRIS pptx template maps onto Quarto decks. Rebuild after any change:
+#   uv run ../../tools/charter.py build .
+name: iRIS
+template: iRIS-ppt-template-v1.0.pptx
+# pandoc looks layouts up by name; the template has no "Blank".
+# Template names are swapped: "Blank-green" draws white, "Blank-white" draws green (see build/layouts.pdf).
+aliases:
+  Blank: Blank-green
+# template layout drawn behind each slide role in beamer and revealjs (check build/layouts.pdf)
+layouts:
+  title: Title Slide
+  section: Section Header
+  content: Title and Content
+  plain: Blank
+# build-time edits to a copy of the template, the official file stays as issued.
+# Look chosen from the WP2 style study (2026-10-29): navy title and section slides with a green-to-blue rail, the
+# iRIS logo on a paper pill, the EU emblem and funding statement as a band at the bottom of the title slide;
+# paper content slides, no ribbon, no watermark, a short green tab under the title, a one-line footer.
+# Shape names from the template layouts; sizes in pt on the 960 x 540 slide.
+master:
+  body_color: iris-ink
+restyle:
+  - layout: Title Slide
+    background: iris-navy
+    remove: [Rectangle 8, Group 9, Rectangle 17]
+    box:
+      Picture 18: [761, 55, 120, 58]     # iRIS logo, on its pill
+      Group 19: [40, 470, 190, 44]       # EU emblem, bottom band (GA Article 17: emblem and statement on the first slide)
+      Title 1: [57, 110, 660, 110]
+      Subtitle 2: [57, 226, 660, 120]
+    font: {Title 1: {size: 64, bold: true}}
+    color: {Title 1: iris-paper, Subtitle 2: iris-mist}
+    add:
+      - {x: 0, y: 0, w: 10, h: 540, fill: [iris-green, iris-blue]}
+      - {x: 746, y: 44, w: 150, h: 80, fill: [iris-paper], radius: 8}
+      - {x: 32, y: 463, w: 206, h: 58, fill: [iris-paper], radius: 6}
+      - {x: 256, y: 472, w: 640, h: 40, size: 10, color: iris-mist,
+         text: "This project has received funding from the European Union’s Horizon Europe research and innovation programme under grant agreement No. 101275935."}
+  - layout: Section Header
+    background: iris-navy
+    remove: [Picture 10, Date Placeholder 3]
+    color: {Title 1: iris-paper, Footer Placeholder 4: iris-mist, Slide Number Placeholder 5: iris-mist}
+    box: {Footer Placeholder 4: [66, 500.5, 600, 28.75]}
+    align: {Footer Placeholder 4: l}
+    add:
+      - {x: 0, y: 0, w: 10, h: 540, fill: [iris-green, iris-blue]}
+      - {x: 809, y: 45, w: 135, h: 71, fill: [iris-paper], radius: 8}
+  - layout: Title and Content
+    background: iris-paper
+    remove: [Rectangle 13, Picture 9, Date Placeholder 3]
+    width: {Content Placeholder 2: 828}
+    box: {Footer Placeholder 4: [66, 500.5, 600, 28.75]}
+    align: {Footer Placeholder 4: l}
+    color: {Footer Placeholder 4: iris-slate, Slide Number Placeholder 5: iris-blue}
+    add: &tab
+      - {x: 73, y: 136, w: 48, h: 3, fill: [iris-green]}
+  - layout: Two Content
+    background: iris-paper
+    remove: [Picture 10, Date Placeholder 3]
+    box: {Footer Placeholder 5: [66, 500.5, 600, 28.75]}
+    align: {Footer Placeholder 5: l}
+    color: {Footer Placeholder 5: iris-slate, Slide Number Placeholder 6: iris-blue}
+    add: *tab
+  - layout: Comparison
+    background: iris-paper
+    remove: [Picture 12, Date Placeholder 3]
+    box: {Footer Placeholder 7: [66, 500.5, 600, 28.75]}
+    align: {Footer Placeholder 7: l}
+    color: {Footer Placeholder 7: iris-slate, Slide Number Placeholder 8: iris-blue}
+  - layout: Content with Caption
+    background: iris-paper
+    remove: [Picture 10, Date Placeholder 3]
+    box: {Footer Placeholder 5: [66, 500.5, 600, 28.75]}
+    align: {Footer Placeholder 5: l}
+    color: {Footer Placeholder 5: iris-slate, Slide Number Placeholder 6: iris-blue}
+  - layout: Blank
+    background: iris-paper
+    remove: [Picture 7, Date Placeholder 3]
+    box: {Footer Placeholder 2: [66, 500.5, 600, 28.75]}
+    align: {Footer Placeholder 2: l}
+    color: {Footer Placeholder 2: iris-slate, Slide Number Placeholder 3: iris-blue}
+# after the _brand.yml faces (Google, loaded by revealjs): LaTeX uses the first installed one
+font_fallbacks:
+  headings: [Arial Narrow, Arial]
+  base: [Arial, Helvetica]

@@ -1,0 +1,196 @@
+/*-- scss:defaults --*/
+// charter-slides components: tiles, cards, steps, timeline, lead, credit. Colours come from the charter scss ($brand-*).
+
+/*-- scss:rules --*/
+// derived here, not in defaults: Quarto layers later theme files' defaults first, before $brand-* exists
+$comp-tint: mix($brand-secondary, #ffffff, 14%);
+$comp-line: mix($brand-primary, #ffffff, 25%);
+$comp-muted: mix($brand-primary, #ffffff, 60%);
+$comp-text: mix($body-color, #ffffff, 78%);  // secondary text: tile labels, card bodies
+// entrance: children of a component rise in turn when their slide becomes current; charter.lua sets --i per child
+@keyframes comp-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes comp-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.reveal .slides section.present .comp-anim > * { animation: comp-rise 0.5s ease-out both; animation-delay: calc(0.15s + var(--i, 0) * 0.12s); }
+@media (prefers-reduced-motion: reduce) { .reveal .slides section.present .comp-anim > *, .reveal .slides section.present .timeline * { animation: none; } }
+
+// content flows from the body box top; tiles sit at its bottom. reveal writes display:none inline on far slides, keep those hidden
+.reveal .slides section.slide.level2:not([style*="display: none"]) { display: flex !important; flex-direction: column; padding-bottom: 110px; }
+.reveal .slides section.slide.level2 > * { flex: none; }
+.reveal .slides section.slide.level2 > .tiles { margin-top: auto; }
+// title slide label set by `eyebrow:` (charter.lua puts it inside the title)
+.reveal .eyebrow { display: block; font-family: $font-family-sans-serif; font-size: 0.22em; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: mix($brand-secondary, #ffffff, 75%); margin-bottom: 0.45em; line-height: 1.2; }
+// several authors: the institute Quarto attaches to the first one goes after the last
+.reveal #title-slide .quarto-title-authors { display: flex; flex-direction: column; }
+.reveal #title-slide .quarto-title-author { display: contents; }
+.reveal #title-slide .quarto-title-affiliation { order: 1; }
+// menu and chalkboard stay on their keys (m, c, b); their buttons would sit on the footer
+.reveal .slide-menu-button, .reveal .slide-chalkboard-buttons { display: none !important; }
+.reveal h1, .reveal h2 { font-weight: 600; }
+.reveal strong { color: $brand-primary; }
+.reveal ul > li::marker { color: $brand-secondary; }
+.reveal ul, .reveal ol { margin-left: 1em; }
+.reveal li + li { margin-top: 0.35em; }
+.reveal table { font-size: 0.6em; border-collapse: collapse; }
+.reveal table th { background: $comp-tint; color: $brand-primary; border-bottom: 2px solid $brand-secondary; }
+.reveal table td, .reveal table th { padding: 0.35em 0.7em; }
+.reveal table tr + tr td { border-top: 1px solid $comp-line; }
+.reveal img { max-height: 520px; object-fit: contain; }
+.reveal .columns { align-items: center; }
+
+.reveal .lead { font-size: 0.9em; color: $body-color; margin: 0 0 0.6em; line-height: 1.35; }
+.reveal figcaption, .reveal .figure p.caption { font-size: 0.42em; color: $comp-muted; text-align: right; margin-top: 0.2em; }
+.reveal .credit { display: block; font-size: 0.42em; color: $comp-muted; text-align: right; margin-top: 0.3em; }
+.reveal .tag { display: inline-block; font-size: 0.7em; font-weight: bold; color: #fff; background: $brand-secondary; border-radius: 0.3em; padding: 0.05em 0.45em; margin-right: 0.4em; vertical-align: 0.1em; }
+
+// tiles: big numbers with a label
+.reveal .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.5em; margin: 0.8em 0 0.4em; }
+.reveal .tile { background: $comp-tint; border-left: 0.3em solid $brand-secondary; border-radius: 0 0.4em 0.4em 0; padding: 0.9em 1em; font-size: 0.75em; line-height: 1.35; color: $comp-text; }
+.reveal .tile p { margin: 0; }
+.reveal .tile .num { display: block; font-family: $presentation-heading-font; font-weight: 600; font-size: 3em; line-height: 1; color: $brand-primary; margin-bottom: 0.3em; white-space: nowrap; }
+
+// cards: short title (first paragraph) and two lines of text
+.reveal .cards, .reveal .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.5em; margin: 0.9em 0 0.4em; }
+.reveal .card, .reveal .step { position: relative; background: #fff; border: 1px solid $comp-line; border-top: 0.2em solid $brand-primary; border-radius: 0.2em; padding: 0.8em 0.9em; font-size: 0.72em; line-height: 1.35; min-height: 8em; color: $comp-text; box-shadow: 0 0.15em 0.5em rgba(0, 0, 0, 0.06); }
+.reveal .card p, .reveal .step p { margin: 0 0 0.35em; }
+.reveal .card > p:first-child, .reveal .step > p:first-child { font-family: $presentation-heading-font; font-weight: 600; font-size: 1.5em; color: $brand-primary; line-height: 1.1; margin-bottom: 0.5em; }
+.reveal .card .tag, .reveal .step .tag { display: table; margin-bottom: 0.4em; }
+.reveal .card.accent { border-top-color: $brand-secondary; }
+
+// icon above a card title (`icon=` on the card), and `.diagram`: a drawing from diagram.py filling the body box
+.reveal .card .ico, .reveal .step .ico { display: block; color: $brand-primary; margin-bottom: 0.3em; }
+.reveal .card .ico svg, .reveal .step .ico svg { display: block; width: 1.9em; height: 1.9em; }
+.reveal .card > .ico + p, .reveal .step > .ico + p { font-family: $presentation-heading-font; font-weight: 600; font-size: 0.9em; color: $brand-primary; line-height: 1.1; margin-bottom: 0.5em; }
+// cards with icons fill the body box, in larger type
+.reveal .slides section.slide.level2 > .cards:has(.ico) { flex: 1 1 auto; max-height: 470px; }
+.reveal .card:has(.ico) { font-size: 0.86em; }
+.reveal .cards:has(> :nth-child(5)) .card:has(.ico) { font-size: 0.68em; }
+.reveal .diagram { margin: 0 -28px; }
+.reveal .diagram svg { display: block; width: 100%; height: auto; overflow: visible; }
+// with a link strip under it, the drawing shrinks to the body box so its caption stays above the strip
+.reveal .slides section.slide:has(> .links) > .diagram { flex: 1 1 auto !important; min-height: 0; margin-bottom: 10px; }
+.reveal .slides section.slide:has(> .links) > .diagram svg { height: 100%; }
+.reveal .diagram svg .fragment { transition: opacity 0.45s ease; }
+
+// steps: numbered cards joined by arrows, left to right
+.reveal .steps { counter-reset: step; gap: 1.2em; }
+.reveal .step { counter-increment: step; padding-top: 1.6em; }
+.reveal .step::before { content: counter(step); position: absolute; top: -0.75em; left: 0.6em; width: 1.5em; height: 1.5em; border-radius: 50%; background: $brand-secondary; color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+.reveal .step:not(:last-child)::after { content: ""; position: absolute; right: -1.05em; top: 50%; border: 0.45em solid transparent; border-left: 0.6em solid $brand-secondary; transform: translateY(-50%); }
+
+// timeline: months on an axis, deliverables above, milestones below (HTML written by charter.lua)
+.reveal .timeline { position: relative; height: 560px; margin-top: 0; font-size: 0.66em; container-type: inline-size; }
+.reveal .timeline .axis { position: absolute; left: 0; right: 0; top: 50%; height: 4px; background: $brand-primary; transform-origin: left; }
+.reveal .slides section.present .timeline .axis { animation: comp-grow 0.7s ease-out both; }
+.reveal .slides section.present .timeline .ev { animation: comp-rise 0.45s ease-out both; animation-delay: calc(0.4s + var(--i, 0) * 0.1s); }
+.reveal .timeline .tick { position: absolute; top: 50%; transform: translate(-50%, 0.6em); color: $comp-muted; font-size: 0.85em; }
+.reveal .timeline .now { position: absolute; top: calc(50% - 1.1em); bottom: calc(50% - 1.1em); width: 0; border-left: 3px dashed $brand-secondary; }
+.reveal .timeline .now span { position: absolute; top: -1.3em; left: 0; transform: translateX(-50%); color: $brand-secondary; font-weight: bold; white-space: nowrap; }
+.reveal .timeline .ev { position: absolute; width: 0; }
+.reveal .timeline .ev::before { content: ""; position: absolute; left: -0.45em; width: 0.9em; height: 0.9em; border-radius: 50%; background: #fff; border: 3px solid $brand-primary; box-sizing: border-box; }
+.reveal .timeline .stem { position: absolute; width: 2px; margin-left: -1px; background: $comp-line; }
+.reveal .timeline .stem.up { bottom: 50%; }
+.reveal .timeline .stem.down { top: 50%; }
+.reveal .slides section.present .timeline .stem { animation: comp-rise 0.45s ease-out both; animation-delay: calc(0.4s + var(--i, 0) * 0.1s); }
+.reveal .timeline .ev .lbl { position: absolute; left: -0.4em; background: rgba(255, 255, 255, 0.85); border-radius: 0.2em; padding-left: 0.2em; padding-right: 0.2em; width: calc(var(--w, 20) * 1cqw - 0.8em); line-height: 1.15; }  // --w: label span in % of the axis, from charter.lua
+.reveal .timeline .ev .lbl b { color: $brand-primary; }
+.reveal .timeline .ev .lbl i { font-style: normal; color: $comp-muted; margin-left: 0.3em; }
+// height (stem length) is set per event by charter.lua so that close labels stack instead of overlapping
+.reveal .timeline .ev.up { bottom: 50%; }
+.reveal .timeline .ev.up::before { bottom: -0.45em; }
+.reveal .timeline .ev.up .lbl { bottom: 100%; padding-bottom: 0.2em; }
+.reveal .timeline .ev.down { top: 50%; }
+.reveal .timeline .ev.down::before { top: -0.45em; border-color: $brand-secondary; }
+.reveal .timeline .ev.down .lbl { top: 100%; padding-top: 0.2em; }
+.reveal .timeline .ev.down .lbl b { color: darken($brand-secondary, 12%); }
+.reveal .timeline .ev.late .lbl { left: auto; right: -0.4em; text-align: right; }
+
+// link strip per slide (links.lua), bottom edge set by the charter scss
+.reveal .links { position: absolute; display: flex; flex-wrap: wrap; gap: 4px 26px; font-size: 21px; line-height: 1.25; }
+.reveal .links a { display: inline-flex; align-items: center; gap: 7px; color: $brand-secondary; }
+.reveal .links svg { width: 24px; height: 24px; flex: none; }
+.reveal .links a.ref { color: $comp-text; font-style: italic; }
+// a talk at the same event: a pill, so it reads as "go and see", not as a reference
+.reveal .links a.talk { padding: 2px 12px 2px 8px; border: 2px solid $brand-secondary; border-radius: 999px; font-weight: 600; }
+.reveal .links a.talk:hover { background: $brand-secondary; color: #fff; }
+// links tied to a .sync point share one cell and swap with it (links.lua)
+.reveal .links .lk-steps { display: inline-grid; }
+.reveal .links .lk-steps > .lk-step { grid-area: 1 / 1; }
+.reveal .links .lk-step { display: inline-flex; flex-wrap: wrap; gap: 4px 26px; }
+
+// .sync (charter.lua): points left, the figure of the current point right, one grid cell for all figures
+.reveal .sync { display: grid; grid-template-columns: 42% 1fr; gap: 1.2em; align-items: center; flex: 1 1 auto !important; min-height: 0; }
+.reveal .sync-points { font-size: 0.72em; line-height: 1.3; }
+.reveal .sync-point { position: relative; padding-left: 1em; margin: 0.55em 0; }
+.reveal .sync-point::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.38em; height: 0.38em; border-radius: 50%; background: $brand-secondary; }
+.reveal .sync-point p { margin: 0; }
+.reveal .sync-point.has-icon { padding-left: 1.5em; }
+.reveal .sync-point.has-icon::before { display: none; }
+.reveal .sync-point .ico { position: absolute; left: 0; top: 0.12em; width: 1.05em; height: 1.05em; color: $brand-secondary; }
+.reveal .sync-point .ico svg { width: 100%; height: 100%; }
+.reveal .sync-figs { display: grid; align-items: center; justify-items: center; height: 100%; min-height: 0; }
+.reveal .sync-cell { grid-area: 1 / 1; width: 100%; text-align: center; }
+// live=: the page itself takes the right half of the slide, top to bottom, drawn at 60 % so a desktop layout fits;
+// it stays clickable and scrolls. Title, mark, links, takeaway and footer move to the left half.
+.reveal .slides section.slide:has(.sync-live) { padding-right: calc(50% + 40px); }
+.reveal .slides section.slide:has(.sync-live) > h2 { width: calc(50% - 80px); font-size: 50px; }
+.reveal .slides section.slide:has(.sync-live) .links { right: calc(50% + 40px); }
+.reveal .slides section.slide:has(.sync-live) .brand-text { width: calc(50% - 200px); font-size: 17px; }
+.reveal .slides section.slide:has(.sync-live) .brand-num { left: auto; right: calc(50% + 40px); width: auto; }
+.reveal:has(section.present .sync-live) .progress { display: none; }
+.reveal .sync:has(.sync-live) { grid-template-columns: 1fr; }
+.reveal .sync-figs:has(.sync-live) { position: absolute; top: 0; right: 0; width: 50%; height: 100%; z-index: 1; }
+.reveal .sync-cell:has(.sync-live), .reveal .sync-cell div:has(> * .sync-live, > .sync-live) { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+.reveal .sync-live { flex: 1 1 auto; width: 100%; min-height: 0; overflow: hidden; border-left: 1px solid $comp-line; }
+.reveal .sync-live iframe { width: 166.67%; height: 166.67%; max-width: none; max-height: none; transform: scale(0.6); transform-origin: 0 0; border: 0; }
+.reveal .sync-live-mark { position: absolute; top: 22px; right: calc(50% + 40px); width: 180px; margin: 0; }
+.reveal .sync-live-mark img { width: 100%; margin: 0; }
+.reveal .sync-fig img { max-height: 430px; max-width: 100%; margin: 0; }
+// a figure whose border is not the slide colour gets a frame (diagram.py decides, charter.lua sets .framed)
+.reveal .sync-legend-box { position: absolute; left: 0; right: 0; top: 100%; margin-top: 0.5em; text-align: center; }
+.reveal .sync-legend img { max-width: 100%; max-height: 240px; margin: 0; }
+.reveal .sync-fig.framed img, .reveal .sync-legend.framed img { border: 1px solid $comp-line; box-sizing: border-box; }
+.reveal .sync-credit { font-size: 0.4em; font-style: italic; color: $comp-muted; margin-top: 0.25em; }
+// .takeaway: the slide's message, last, at the bottom
+.reveal .takeaway { margin-top: auto; margin-bottom: 0.3em; background: $comp-tint; border-left: 6px solid $brand-secondary; color: $brand-primary; font-weight: 600; font-size: 0.72em; line-height: 1.3; padding: 0.4em 0.8em; }
+.reveal .takeaway p { margin: 0; }
+
+// .spotlight (charter.lua): on its click the slide fades under a white veil and the card grows from the link
+// strip, bottom left, to the centre, its colour moving from secondary to primary. `fixed`: the transformed
+// .slides box is its containing block, so it covers the whole slide, not the column it sits in
+.reveal .slides section .spotlight { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.86); pointer-events: none; margin: 0; }
+.reveal .slides section .fragment.spotlight { transition: opacity 0.45s; }
+.reveal .spotlight-card { max-width: 62%; background: #fff; border: 3px solid $brand-secondary; border-radius: 16px; overflow: hidden; box-shadow: 0 14px 44px rgba(0, 0, 0, 0.16); transform: translate(-62%, 62%) scale(0.22); transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.65s; pointer-events: auto; }
+.reveal .spotlight.visible .spotlight-card { transform: none; border-color: $brand-primary; }
+.reveal .spotlight-label { background: $brand-secondary; color: #fff; font-size: 0.5em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.45em 1.1em; transition: background 0.65s; }
+.reveal .spotlight.visible .spotlight-label { background: $brand-primary; }
+.reveal .spotlight-body { padding: 0.6em 1.1em 0.8em; font-size: 0.78em; line-height: 1.35; color: $comp-text; text-align: left; }
+.reveal .spotlight-body p { margin: 0 0 0.35em; }
+.reveal .spotlight-body strong { color: $brand-primary; }
+
+// .live (charter.lua): web pages over the whole slide, a tab bar on top. `fixed`, as for .spotlight: it covers
+// the whole slide, title and footer included
+.reveal .slides section .live-tabs { position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; background: #fff; margin: 0; }
+.reveal .live-bar { display: flex; gap: 0.4em; padding: 0.35em 0.6em; background: $brand-primary; font-size: 0.42em; }
+.reveal .live-tab { font: inherit; border: 0; border-radius: 999px; padding: 0.3em 1em; background: rgba(255, 255, 255, 0.18); color: #fff; cursor: pointer; }
+.reveal .live-tab.on { background: #fff; color: $brand-primary; font-weight: 700; }
+.reveal .live-tabs iframe { flex: 1; width: 100%; max-width: none; max-height: none; border: 0; margin: 0; }
+.reveal .live-tabs iframe[hidden] { display: none; }
+.reveal .live-link { margin-left: auto; align-self: center; border-radius: 999px; padding: 0.3em 1em; background: #fff; color: $brand-primary; font-weight: 700; text-decoration: none; }
+.reveal .live-link[hidden] { display: none; }
+
+// `.lead` (charter.lua): the tinted background as a layer behind the slide content, faded out at the first fragment
+.reveal .slides section .lead-tint { position: fixed; inset: 0; z-index: -1; background-size: contain; background-repeat: no-repeat; background-position: center; transition: opacity 0.6s; margin: 0; }
+.reveal .slides section.lead-off .lead-tint { opacity: 0; }
+// reverse contrast while the dark ground shows: light text, back to normal with the ground
+.reveal .slides section.lead > h2, .reveal .slides section.lead .sync-point, .reveal .slides section.lead .sync-point strong,
+.reveal .slides section.lead .brand-foot, .reveal .slides section.lead .sync-credit, .reveal .slides section.lead .links a { transition: color 0.6s; }
+.reveal .slides section.lead:not(.lead-off) > h2, .reveal .slides section.lead:not(.lead-off) .sync-point,
+.reveal .slides section.lead:not(.lead-off) .sync-point strong, .reveal .slides section.lead:not(.lead-off) .brand-foot,
+.reveal .slides section.lead:not(.lead-off) .sync-credit, .reveal .slides section.lead:not(.lead-off) .links a { color: $brand-background; }
+.reveal .slides section.lead:not(.lead-off) .links a.talk { border-color: $brand-background; }
+.reveal .slides section.lead:not(.lead-off) .sync-point::before { background: $brand-background; }
+.reveal .slides section.lead .brand-foot span { transition: color 0.6s; }
+.reveal .slides section.lead:not(.lead-off) .brand-foot span { color: mix($brand-background, $brand-foreground, 75%); }
+// a project logo drawn for a light ground keeps one: a paper chip behind it
+.reveal .slides section.lead .brand-logo { border-radius: 8px; transition: background 0.6s; }
+.reveal .slides section.lead:not(.lead-off) .brand-logo { background: $brand-background; }
