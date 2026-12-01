@@ -543,8 +543,10 @@ end
 
 -- every deck gets a contents slide after the title: up to 4 sections as steps listing their slides
 -- (or the section's `subtitle` attribute), otherwise a numbered list of the sections, or of the slides
--- when the deck has no sections; `.nocontents` keeps a slide off the list
+-- when the deck has no sections; `.nocontents` keeps a slide off the list; `contents: false` in the front
+-- matter skips the slide (a structure imposed by an organiser)
 local function contents(doc)
+  if doc.meta.contents == false then return doc end
   local sections, slides, first = {}, {}, nil
   for i, b in ipairs(doc.blocks) do
     if b.t == "Header" and b.level <= 2 then

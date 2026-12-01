@@ -15,6 +15,7 @@ institute: "Event, date"
 footer: "A. Name / Event, place, date"   # required: fills the footer in all three formats
 duration: 20                       # minutes, checked by the lint
 lang: en                           # fr gives "Sommaire" instead of "Contents"
+contents: false                    # optional: no generated contents slide (organiser-imposed order)
 format:
   TwinRISE-pptx: default           # iRIS-pptx for an iRIS deck, and so on
   TwinRISE-beamer: default
