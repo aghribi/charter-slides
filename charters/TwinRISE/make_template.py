@@ -283,8 +283,9 @@ def build():
             by = phs(lay)
             title = next((ph for n, ph in by.items() if n.startswith("Title")), None)
             if name == "Title Slide":
-                box(title, M, 160, 600, 140)
-                style(title, 54, "paper", anchor=MSO_ANCHOR.TOP)
+                # bottom-anchored: the three formats grow a long title upwards, the eyebrow sits above it
+                box(title, M, 120, 600, 180)
+                style(title, 54, "paper", anchor=MSO_ANCHOR.BOTTOM)
                 sub = by["Subtitle 2"]
                 box(sub, M, 306, 600, 90)
                 style(sub, 18, "green", BODY, align="l", anchor=MSO_ANCHOR.TOP)
@@ -300,13 +301,14 @@ def build():
                 continue
             if name == "Section Header":
                 rule(p, lay, M, 222, 17, 1.5, "green", "Kicker rule")
-                box(title, M, 232, 760, 130)
-                style(title, 44, "paper", anchor=MSO_ANCHOR.TOP)
+                # one line high and bottom-anchored, as beamer and revealjs place it: a long title grows upwards
+                box(title, M, 232, 760, 56)
+                style(title, 44, "paper", anchor=MSO_ANCHOR.BOTTOM)
                 # the reference doc sets section titles in capitals; charter 04: sentence case, never all-caps
                 for rpr in title._element.iter(qn("a:defRPr")):
                     rpr.attrib.pop("cap", None)
                 body = by["Text Placeholder 2"]
-                box(body, M, 372, 760, 60)
+                box(body, M, 300, 760, 60)
                 style(body, 16, "green", BODY, anchor=MSO_ANCHOR.TOP)
                 continue
             if title is not None:  # title boxes one line high: revealjs and beamer centre the title in its box

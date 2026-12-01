@@ -408,13 +408,13 @@ def write_beamer(cfg, brand, geo, out):
          # project logo (charter.lua, `logo=` on a slide heading): left in the frame title, the title text moved right
          f"\\newcommand\\brandlogo[2][]{{\\begin{{tikzpicture}}[remember picture,overlay,x=\\paperwidth,y=-\\paperheight,shift={{(current page.north west)}}]\\node[anchor=west,inner sep=0pt,#1] at ({frac(lg['x'], W)},{frac(lg['y'] + lg['h'] / 2, H)}) {{\\includegraphics[width={lg['w']*k:.1f}pt,height={lg['h']*k:.1f}pt,keepaspectratio]{{#2}}}};\\end{{tikzpicture}}\\hspace*{{{logo_shift(geo)*k:.1f}pt}}}}",
          "\\setbeamertemplate{title page}{\\begin{tikzpicture}[remember picture,overlay,x=\\paperwidth,y=-\\paperheight,shift={(current page.north west)}]",
-         f"  \\node[anchor=south west,inner sep=0,text width={t['title']['w']*k:.1f}pt,font=\\brandhead\\fontsize{{{t['title'].get('size',54)*k:.1f}}}{{{t['title'].get('size',54)*k:.1f}}}\\selectfont,text=brandTitle] (brandtitle) at ({frac(t['title']['x'],W)},{frac(t['title']['y']+t['title']['h'],H)}) {{\\hyphenpenalty=10000 \\inserttitle}};",
+         f"  \\node[anchor=south west,inner sep=0,text width={t['title']['w']*k:.1f}pt,font=\\brandhead\\fontsize{{{t['title'].get('size',54)*k:.1f}}}{{{t['title'].get('size',54)*k:.1f}}}\\selectfont,text=brandTitle] (brandtitle) at ({frac(t['title']['x'],W)},{frac(t['title']['y']+t['title']['h'],H)}) {{\\hyphenpenalty=10000 \\inserttitle\\par}};",
          "  \\ifdefined\\brandeyebrow\\node[anchor=south west,inner sep=0,font=\\scriptsize\\bfseries,text=brandSecondary] at ([yshift=6pt]brandtitle.north west) {\\MakeUppercase{\\brandeyebrow}};\\fi",
          f"  \\node[anchor=north west,inner sep=0,text width={t['body']['w']*k:.1f}pt,font=\\fontsize{{{t['body'].get('size',24)*k:.1f}}}{{{t['body'].get('size',24)*k*1.2:.1f}}}\\selectfont,text=brandSubtitle,align=left] at ({frac(t['body']['x'],W)},{frac(t['body']['y'],H)}) {{\\insertsubtitle\\\\[2pt]\\insertauthor\\\\\\insertinstitute}};",
          "\\end{tikzpicture}}",
          # section divider: template section layout
          "\\AtBeginSection{{\\setbeamertemplate{background}{\\brandbg{\\brandbgdir/section.pdf}}\\begin{frame}\\begin{tikzpicture}[remember picture,overlay,x=\\paperwidth,y=-\\paperheight,shift={(current page.north west)}]",
-         f"  \\node[anchor=south west,inner sep=0,text width={s['title']['w']*k:.1f}pt,font=\\brandhead\\fontsize{{{s['title'].get('size',60)*k:.1f}}}{{{s['title'].get('size',60)*k:.1f}}}\\selectfont,text=brandSection] at ({frac(s['title']['x'],W)},{frac(s['title']['y']+s['title']['h'],H)}) {{\\hyphenpenalty=10000 \\insertsection}};",
+         f"  \\node[anchor=south west,inner sep=0,text width={s['title']['w']*k:.1f}pt,font=\\brandhead\\fontsize{{{s['title'].get('size',60)*k:.1f}}}{{{s['title'].get('size',60)*k:.1f}}}\\selectfont,text=brandSection] at ({frac(s['title']['x'],W)},{frac(s['title']['y']+s['title']['h'],H)}) {{\\hyphenpenalty=10000 \\insertsection\\par}};",
          "\\end{tikzpicture}\\end{frame}}}",
          ]
     L.insert(3, f"\\definecolor{{brandTitle}}{{HTML}}{{{t['title'].get('color') or col['foreground']}}}")

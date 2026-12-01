@@ -6,9 +6,9 @@ body_size: 16.0
 title:
   title:
     x: 52.0
-    y: 160.0
+    y: 120.0
     w: 600.0
-    h: 140.0
+    h: 180.0
     size: 54.0
     color: F7F6F1
     align: l
@@ -25,13 +25,13 @@ section:
     x: 52.0
     y: 232.0
     w: 760.0
-    h: 130.0
+    h: 56.0
     size: 44.0
     color: F7F6F1
     align: l
   body:
     x: 52.0
-    y: 372.0
+    y: 300.0
     w: 760.0
     h: 60.0
     size: 16.0

@@ -29,8 +29,8 @@ $presentation-font-size-root: 21px;
 /*-- scss:rules --*/
 .reveal .slides section.slide.level2 > h2 { position: absolute; left: 5.42%; top: 18.52%; width: 89.17%; height: 8.15%; margin: 0; padding: 6px 12px; box-sizing: border-box; display: flex; align-items: flex-end; font-size: 50px; line-height: 0.9; }
 .reveal .slides section.slide.level2 { padding-top: 293px !important; padding-left: 87px; padding-right: 87px; box-sizing: border-box; height: 100%; }
-.reveal .slides section.title-slide.level1 > h1 { position: absolute; left: 5.42%; top: 42.96%; width: 79.17%; height: 24.07%; margin: 0; padding: 6px 12px; box-sizing: border-box; display: flex; align-items: flex-end; font-size: 73px; color: #F7F6F1; }
-#title-slide .title { position: absolute; left: 5.42%; top: 29.63%; width: 62.50%; height: 25.93%; margin: 0; padding: 6px 12px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; font-size: 90px; color: #F7F6F1; text-align: left; }
+.reveal .slides section.title-slide.level1 > h1 { position: absolute; left: 5.42%; top: 42.96%; width: 79.17%; height: 10.37%; margin: 0; padding: 6px 12px; box-sizing: border-box; display: flex; align-items: flex-end; font-size: 73px; color: #F7F6F1; }
+#title-slide .title { position: absolute; left: 5.42%; top: 22.22%; width: 62.50%; height: 33.33%; margin: 0; padding: 6px 12px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; font-size: 90px; color: #F7F6F1; text-align: left; }
 // subtitle, authors and institute flow down from the body box top, so a wrapped subtitle pushes the rest down
 // Quarto marks the title slide `center`: reveal then shifts it down and shrinks it; pin it to the template box
 #title-slide { top: 0 !important; height: 100% !important; box-sizing: border-box; padding: 516px 525px 0 99px !important; text-align: left; }

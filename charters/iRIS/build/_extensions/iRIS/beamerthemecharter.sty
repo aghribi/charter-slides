@@ -56,10 +56,10 @@
 \newcommand\brandlinks[1]{\begin{tikzpicture}[remember picture,overlay,x=\paperwidth,y=-\paperheight,shift={(current page.north west)}]\node[anchor=south west,inner sep=0pt,text width=0.8625\paperwidth,align=left,font=\tiny] at (0.0688,0.912) {#1};\end{tikzpicture}}
 \newcommand\brandlogo[2][]{\begin{tikzpicture}[remember picture,overlay,x=\paperwidth,y=-\paperheight,shift={(current page.north west)}]\node[anchor=west,inner sep=0pt,#1] at (0.0762,0.1877) {\includegraphics[width=66.6pt,height=22.2pt,keepaspectratio]{#2}};\end{tikzpicture}\hspace*{72.3pt}}
 \setbeamertemplate{title page}{\begin{tikzpicture}[remember picture,overlay,x=\paperwidth,y=-\paperheight,shift={(current page.north west)}]
-  \node[anchor=south west,inner sep=0,text width=311.8pt,font=\brandhead\fontsize{30.2}{30.2}\selectfont,text=brandTitle] (brandtitle) at (0.0594,0.4074) {\hyphenpenalty=10000 \inserttitle};
+  \node[anchor=south west,inner sep=0,text width=311.8pt,font=\brandhead\fontsize{30.2}{30.2}\selectfont,text=brandTitle] (brandtitle) at (0.0594,0.4074) {\hyphenpenalty=10000 \inserttitle\par};
   \ifdefined\brandeyebrow\node[anchor=south west,inner sep=0,font=\scriptsize\bfseries,text=brandSecondary] at ([yshift=6pt]brandtitle.north west) {\MakeUppercase{\brandeyebrow}};\fi
   \node[anchor=north west,inner sep=0,text width=311.8pt,font=\fontsize{11.3}{13.6}\selectfont,text=brandSubtitle,align=left] at (0.0594,0.4185) {\insertsubtitle\\[2pt]\insertauthor\\\insertinstitute};
 \end{tikzpicture}}
 \AtBeginSection{{\setbeamertemplate{background}{\brandbg{\brandbgdir/section.pdf}}\begin{frame}\begin{tikzpicture}[remember picture,overlay,x=\paperwidth,y=-\paperheight,shift={(current page.north west)}]
-  \node[anchor=south west,inner sep=0,text width=391.2pt,font=\brandhead\fontsize{28.3}{28.3}\selectfont,text=brandSection] at (0.0682,0.6652) {\hyphenpenalty=10000 \insertsection};
+  \node[anchor=south west,inner sep=0,text width=391.2pt,font=\brandhead\fontsize{28.3}{28.3}\selectfont,text=brandSection] at (0.0682,0.6652) {\hyphenpenalty=10000 \insertsection\par};
 \end{tikzpicture}\end{frame}}}

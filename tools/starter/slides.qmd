@@ -45,16 +45,19 @@ Speaker notes go here. They show in PowerPoint's notes pane and in the web prese
 ::: {.tiles}
 ::: {.tile}
 [3]{.num}
+
 formats from one render
 :::
 
 ::: {.tile}
 [1]{.num}
+
 source file to edit
 :::
 
 ::: {.tile}
 [0]{.num}
+
 manual restyling
 :::
 :::

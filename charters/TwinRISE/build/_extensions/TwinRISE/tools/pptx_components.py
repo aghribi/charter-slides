@@ -23,7 +23,7 @@ from pptx.util import Pt
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from charter import NS, deck_charter, logo_box, logo_shift  # noqa: E402
-from diagram import ICONS, layers, needs_frame, palette, rasterise  # noqa: E402
+from diagram import ICONS, layers, needs_frame, palette, rasterise, wrap  # noqa: E402
 
 TAG = "agc:"
 
@@ -482,7 +482,9 @@ def title_slide(slide, data, geo, col, fonts):
     if data.get("eyebrow"):
         t = geo["title"]["title"]
         size = t.get("size", 54)
-        y = t["y"] + t["h"] - 3.6 - size * 1.15 - 24
+        # the title sits on the bottom of its box: the eyebrow goes above its last estimated line
+        lines = len(wrap(slide.shapes.title.text_frame.text, t["w"] - 14.4, size, head=True)) if slide.shapes.title else 1
+        y = t["y"] + t["h"] - 3.6 - max(1, lines) * size * 1.15 - 24
         Painter(slide, col, fonts).text(t["x"] + 7.2, y, t["w"], 18, data["eyebrow"], 12, mix(col["secondary"], "FFFFFF", 0.75), bold=True, upper=True, spacing=200)
 
 
@@ -567,10 +569,11 @@ def main(ddir):
             # reverse contrast needs the text back to dark at the first click: kept on slides without clicks only
             if slide._element.find(".//p:seq/p:cTn/p:childTnLst/p:par", NS) is not None:
                 lead._element.getparent().remove(lead._element)
-            elif slide.shapes.title is not None:
-                for par in slide.shapes.title.text_frame.paragraphs:
-                    for r in par.runs:
-                        r.font.color.rgb = RGBColor.from_string(col["paper"])
+            else:  # title and body: dark text vanishes on the dark ground
+                for ph in slide.placeholders:
+                    for par in ph.text_frame.paragraphs if ph.has_text_frame else []:
+                        for r in par.runs:
+                            r.font.color.rgb = RGBColor.from_string(col["paper"])
     prs.save(pptx)
     print(f"pptx_components: {drawn} components drawn in {pptx}")
 

@@ -183,7 +183,10 @@ $comp-text: mix($body-color, #ffffff, 78%);  // secondary text: tile labels, car
 .reveal .slides section.lead-off .lead-tint { opacity: 0; }
 // reverse contrast while the dark ground shows: light text, back to normal with the ground
 .reveal .slides section.lead > h2, .reveal .slides section.lead .sync-point, .reveal .slides section.lead .sync-point strong,
-.reveal .slides section.lead .brand-foot, .reveal .slides section.lead .sync-credit, .reveal .slides section.lead .links a { transition: color 0.6s; }
+.reveal .slides section.lead .brand-foot, .reveal .slides section.lead .sync-credit, .reveal .slides section.lead .links a,
+.reveal .slides section.lead > p, .reveal .slides section.lead > ul, .reveal .slides section.lead > ol { transition: color 0.6s; }
+.reveal .slides section.lead:not(.lead-off) > p, .reveal .slides section.lead:not(.lead-off) > ul,
+.reveal .slides section.lead:not(.lead-off) > ol,
 .reveal .slides section.lead:not(.lead-off) > h2, .reveal .slides section.lead:not(.lead-off) .sync-point,
 .reveal .slides section.lead:not(.lead-off) .sync-point strong, .reveal .slides section.lead:not(.lead-off) .brand-foot,
 .reveal .slides section.lead:not(.lead-off) .sync-credit, .reveal .slides section.lead:not(.lead-off) .links a { color: $brand-background; }
