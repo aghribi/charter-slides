@@ -801,6 +801,8 @@ def draw_sync(slide, comp, body, col, fonts, ddir, take=None, spot=None):
             )
             pic.name = TAG + "legend"
     sg = spot() if spot else None
+    # `point=k` on the takeaway: it comes with point k
+    with_point = take.get("point") if take else None
     for k in range(1, len(items)):
         clicks += steps(k - 1)
         swap = (
@@ -812,11 +814,12 @@ def draw_sync(slide, comp, body, col, fonts, ddir, take=None, spot=None):
         if sg is not None and k == comp["spot"]:
             clicks.append([("in", sg)])
             leave = [("out", sg)]
+        band = [("in", tg)] if with_point == k + 1 else []
         clicks.append(
-            [("in", points[k]), ("dim", points[k - 1])] + swap + leave
+            [("in", points[k]), ("dim", points[k - 1])] + swap + leave + band
         )
     clicks += steps(len(items) - 1)
-    if take:
+    if take and not with_point:
         clicks.append([("in", tg), ("dim", points[-1])])
     timeline(slide, clicks)
 
@@ -874,7 +877,7 @@ def title_slide(slide, data, geo, col, fonts):
             18,
             data["eyebrow"],
             12,
-            mix(col["secondary"], "FFFFFF", 0.75),
+            col.get("eyebrow") or mix(col["secondary"], "FFFFFF", 0.75),
             bold=True,
             upper=True,
             spacing=200,
@@ -916,6 +919,8 @@ def main(ddir):
         return
     cfg, brand, geo, ext = deck_charter(ddir)
     col = palette(brand)
+    if cfg.get("eyebrow"):
+        col["eyebrow"] = col[cfg["eyebrow"]]
     data = json.loads(data_file.read_text())
     prs = Presentation(pptx)
     fonts = template_fonts(prs)

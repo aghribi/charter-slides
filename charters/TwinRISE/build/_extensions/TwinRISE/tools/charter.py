@@ -34,6 +34,7 @@ in every format.
 """
 
 import argparse
+import copy
 import pathlib
 import re
 import shutil
@@ -43,6 +44,10 @@ import yaml
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE, PP_PLACEHOLDER
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+from pptx.oxml.slide import CT_NotesMaster
+from pptx.parts.slide import SlideLayoutPart
+from pptx.oxml.ns import qn
 from pptx.util import Pt
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -50,6 +55,9 @@ NS = {
     "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
     "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
 }
+RID_NS = (
+    "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+)
 ROLES = ("title", "section", "content", "plain")
 # scripts a render runs (or the author lints with), copied into each
 # extension
@@ -145,6 +153,12 @@ PANDOC_KEEPS = (
 
 
 def save_reference(p, path):
+    # pandoc numbers speaker-notes pages from the notes master's
+    # slide-number field; a template whose notes master has none gets
+    # the standard one
+    nm = p.notes_master
+    if b'type="slidenum"' not in nm.part.blob:
+        nm.part._element = CT_NotesMaster.new_default()
     drop = {
         rId
         for rId, rel in p.part.rels.items()
@@ -193,21 +207,24 @@ def first_level(el):
 
 
 def set_text_color(el, hex_):
-    """Every solid text fill of a shape becomes hex_; a shape that
-    inherits its colour gets one at its first level."""
+    """Every solid text fill of a shape becomes hex_, and its first
+    level gets one too: text put in later (a deck footer) and the
+    geometry read it there."""
+
+    def a(tag):
+        return f"{{{NS['a']}}}{tag}"
+
     fills = list(el.iterfind(".//a:solidFill", NS))
-    if not fills:
-
-        def a(tag):
-            return f"{{{NS['a']}}}{tag}"
-
-        lvl = first_level(el)
-        rpr = lvl.find("a:defRPr", NS)
-        if rpr is None:
-            rpr = lvl.makeelement(a("defRPr"), {})
-            lvl.append(rpr)
-        fills = [rpr.makeelement(a("solidFill"), {})]
-        rpr.insert(1 if rpr.find("a:ln", NS) is not None else 0, fills[0])
+    lvl = first_level(el)
+    rpr = lvl.find("a:defRPr", NS)
+    if rpr is None:
+        rpr = lvl.makeelement(a("defRPr"), {})
+        lvl.append(rpr)
+    if rpr.find("a:solidFill", NS) is None:
+        fills.append(rpr.makeelement(a("solidFill"), {}))
+        rpr.insert(
+            1 if rpr.find("a:ln", NS) is not None else 0, fills[-1]
+        )
     for sf in fills:
         sf.clear()
         sf.append(sf.makeelement(f"{{{NS['a']}}}srgbClr", {"val": hex_}))
@@ -216,8 +233,9 @@ def set_text_color(el, hex_):
 def restyle(p, layouts, cfg, brand):
     """charter.yml `master:` and `restyle:` edit a template copy: master
     body text colour; per layout background, shape removal, placeholder
-    width or box, text colour, font size and weight, alignment, picture
-    opacity, added bars and static text.
+    width or box, placeholder type, text colour and anchor, font size
+    and weight, alignment, picture opacity, added bars and static
+    text.
     Bars are drawn on a scratch slide and moved into the layout:
     python-pptx cannot add shapes to a layout."""
     col = colors(brand)
@@ -235,6 +253,16 @@ def restyle(p, layouts, cfg, brand):
     for r in cfg.get("restyle") or []:
         lay = layouts[r["layout"]]
         byname = {s.name: s for s in lay.shapes}
+        # `@title`, `@body`, `@body2`: placeholders by role, for
+        # templates whose shape names repeat
+        bodies = 0
+        for s in lay.placeholders:
+            t = s.placeholder_format.type
+            if t in (PP_PLACEHOLDER.TITLE, PP_PLACEHOLDER.CENTER_TITLE):
+                byname["@title"] = s
+            elif t == PP_PLACEHOLDER.BODY:
+                bodies += 1
+                byname["@body" if bodies == 1 else f"@body{bodies}"] = s
         if "background" in r:
             lay.background.fill.solid()
             lay.background.fill.fore_color.rgb = RGBColor.from_string(
@@ -242,6 +270,28 @@ def restyle(p, layouts, cfg, brand):
             )
         for name in r.get("remove", []):
             byname[name]._element.getparent().remove(byname[name]._element)
+        for name, kind in (r.get("placeholder") or {}).items():
+            # the placeholder type pandoc looks for: `content` (no
+            # type), `title` and `subtitle` (title slide), `date`, or
+            # `footer` (a static footer text becomes the footer, so the
+            # deck footer fills it)
+            nvpr = byname[name]._element.find(".//p:nvPr", NS)
+            old = nvpr.find("p:ph", NS)
+            attrs = dict(old.attrib) if old is not None else {}
+            if old is not None:
+                nvpr.remove(old)
+            attrs.pop("type", None)
+            if kind == "footer":
+                attrs = {"type": "ftr", "sz": "quarter", "idx": "11"}
+            elif kind in PH_KINDS:
+                attrs["type"] = PH_KINDS[kind]
+            elif kind != "content":
+                sys.exit(f"placeholder {name!r}: unknown type {kind!r}")
+            if kind in ("content", "subtitle"):
+                # slides inherit from the layout placeholder with the
+                # same idx; pandoc and pptx_components use 1
+                attrs["idx"] = "1"
+            nvpr.insert(0, nvpr.makeelement(f"{{{NS['p']}}}ph", attrs))
         for name, w in (r.get("width") or {}).items():
             byname[name].width = Pt(w)
         for name, (x, y, w, h) in (r.get("box") or {}).items():
@@ -259,6 +309,12 @@ def restyle(p, layouts, cfg, brand):
                 ppr.set("algn", al)
         for name, c in (r.get("color") or {}).items():
             set_text_color(byname[name]._element, col[c])
+        for name, anchor in (r.get("anchor") or {}).items():
+            # t, ctr, b: where the text sits in its box; beamer and
+            # revealjs put titles on the bottom of theirs
+            byname[name]._element.find(".//a:bodyPr", NS).set(
+                "anchor", anchor
+            )
         for name, f in (
             r.get("font") or {}
         ).items():  # {size: pt, bold: bool} on the first level
@@ -331,6 +387,86 @@ def restyle(p, layouts, cfg, brand):
             drop_slides(p)
 
 
+# `placeholder:` kinds in charter.yml and the type pandoc looks for
+PH_KINDS = {"title": "ctrTitle", "subtitle": "subTitle", "date": "dt"}
+# placeholders of the layouts pandoc needs, as in its reference.pptx:
+# content boxes carry no type, text boxes (headers, captions) are body
+CLONE_SLOTS = {
+    "Two Content": ("content", "content"),
+    "Comparison": ("text", "content", "text", "content"),
+    "Content with Caption": ("content", "text"),
+}
+
+
+def clone_layout(p, src, name, boxes):
+    """Copy of layout `src` named `name`, its body placeholder replaced
+    by one placeholder per box, typed as pandoc expects (CLONE_SLOTS).
+    The copy keeps the source's pictures, background and footer."""
+    slots = CLONE_SLOTS.get(name) or sys.exit(
+        f"clone {name!r}: only {', '.join(CLONE_SLOTS)} can be cloned"
+    )
+    if len(boxes) != len(slots):
+        sys.exit(f"clone {name!r}: {len(slots)} boxes, in pandoc's order")
+    master = p.slide_masters[0]
+    pkg = master.part.package
+    part = SlideLayoutPart.load(
+        pkg.next_partname("/ppt/slideLayouts/slideLayout%d.xml"),
+        src.part.content_type,
+        pkg,
+        src.part.blob,
+    )
+    remap = {}
+    for rid, rel in src.part.rels.items():
+        if not rel.is_external:
+            remap[rid] = part.relate_to(rel.target_part, rel.reltype)
+    el = part._element
+    for node in el.iter():
+        for k, v in node.attrib.items():
+            if k.startswith("{%s}" % RID_NS) and v in remap:
+                node.set(k, remap[v])
+    el.find("p:cSld", NS).set("name", name)
+    body = next(
+        sp
+        for sp in el.iterfind(".//p:sp", NS)
+        if (ph := sp.find(".//p:nvPr/p:ph", NS)) is not None
+        and ph.get("type") in (None, "body", "obj")
+    )
+    ids = [int(c.get("id")) for c in el.iterfind(".//p:cNvPr", NS)]
+    for i, (slot, (x, y, w, h)) in enumerate(zip(slots, boxes), 1):
+        sp = copy.deepcopy(body)
+        ph = sp.find(".//p:nvPr/p:ph", NS)
+        for k in ("type", "idx", "sz"):
+            ph.attrib.pop(k, None)
+        if slot == "text":
+            ph.set("type", "body")
+        ph.set("idx", str(i))
+        nv = sp.find(".//p:cNvPr", NS)
+        nv.set("id", str(max(ids) + i))
+        nv.set("name", f"{slot.title()} Placeholder {i}")
+        off = sp.find(".//a:xfrm/a:off", NS)
+        ext = sp.find(".//a:xfrm/a:ext", NS)
+        off.set("x", str(int(Pt(x))))
+        off.set("y", str(int(Pt(y))))
+        ext.set("cx", str(int(Pt(w))))
+        ext.set("cy", str(int(Pt(h))))
+        body.addprevious(sp)
+    body.getparent().remove(body)
+    rid = master.part.relate_to(part, RT.SLIDE_LAYOUT)
+    lst = master._element.find("p:sldLayoutIdLst", NS)
+    used = [
+        int(x.get("id"))
+        for m in p.slide_masters
+        for x in m._element.iter(f"{{{NS['p']}}}sldLayoutId")
+    ] + [int(x.get("id")) for x in p.part._element.iter(
+        f"{{{NS['p']}}}sldMasterId")]
+    new = lst.makeelement(
+        f"{{{NS['p']}}}sldLayoutId",
+        {"id": str(max(used) + 1), f"{{{RID_NS}}}id": rid},
+    )
+    lst.append(new)
+    return next(lay for lay in master.slide_layouts if lay.name == name)
+
+
 def open_template(cdir, cfg, brand):
     p = Presentation(cdir / cfg["template"])
     layouts = {
@@ -344,8 +480,30 @@ def open_template(cdir, cfg, brand):
             )
         layouts[src].name = name
         layouts[name] = layouts.pop(src)
+    for name, spec in (cfg.get("clone") or {}).items():
+        if name in layouts:
+            sys.exit(f"clone {name!r}: the template already has it")
+        layouts[name] = clone_layout(
+            p, layouts[spec["from"]], name, spec["boxes"]
+        )
+    # titles carry idx 0 (python-pptx and pptx_components find a slide
+    # title by it; some templates number it like any placeholder)
+    for lay in layouts.values():
+        for ph in lay._element.iterfind(".//p:nvPr/p:ph", NS):
+            if ph.get("type") in ("title", "ctrTitle"):
+                ph.attrib.pop("idx", None)
     drop_slides(p)
     restyle(p, layouts, cfg, brand)
+    # a master that hides footers (`<p:hf ftr="0">`) would hide the deck
+    # footer too
+    if any(
+        ph.get("type") == "ftr"
+        for lay in layouts.values()
+        for ph in lay._element.iterfind(".//p:nvPr/p:ph", NS)
+    ):
+        for m in p.slide_masters:
+            for hf in m._element.iterfind(".//p:hf", NS):
+                hf.attrib.pop("ftr", None)
     return p, layouts
 
 
@@ -385,8 +543,8 @@ def align_of(el):
 
 
 def geometry(p, layouts, cfg):
-    """Placeholder boxes in points, per role, plus the master text
-    sizes."""
+    """Placeholder boxes in points, per role, plus the text sizes of
+    content slides (content layout, else master)."""
     m = p.slide_masters[0]._element
     styles = {
         k: run_props(m.find(f".//p:txStyles/p:{k}", NS))
@@ -446,6 +604,12 @@ def geometry(p, layouts, cfg):
                 "h": 100,
             }
         geo[role] = g
+    # a size set on the content layout wins over the master's: that is
+    # what PowerPoint draws
+    for k in ("title", "body"):
+        size = geo["content"].get(k, {}).get("size")
+        if size:
+            geo[f"{k}_size"] = size
     if cfg.get("mark"):
         s = next(
             s
@@ -797,7 +961,7 @@ def write_beamer(cfg, brand, geo, out):
         ),
         (
             "  \\ifdefined\\brandeyebrow\\node[anchor=south west,inner sep=0,"
-            "font=\\scriptsize\\bfseries,text=brandSecondary] at "
+            "font=\\scriptsize\\bfseries,text=brandEyebrow] at "
             "([yshift=6pt]brandtitle.north west) {\\MakeUppercase{"
             "\\brandeyebrow}};\\fi"
         ),
@@ -830,6 +994,12 @@ def write_beamer(cfg, brand, geo, out):
         ),
         "\\end{tikzpicture}\\end{frame}}}",
     ]
+    # title-slide label: `eyebrow:` in charter.yml (palette name)
+    L.insert(
+        3,
+        "\\definecolor{brandEyebrow}{HTML}"
+        f"{{{col[cfg.get('eyebrow', 'secondary')]}}}",
+    )
     L.insert(
         3,
         (
@@ -973,6 +1143,12 @@ def write_scss(cfg, brand, geo, out):
         if google
         else ""
     )
+    # title-slide label: `eyebrow:` in charter.yml (palette name)
+    eyebrow = (
+        f".reveal .slides .eyebrow {{ color: #{col[cfg['eyebrow']]}; }}\n"
+        if cfg.get("eyebrow")
+        else ""
+    )
     css = f"""/*-- scss:defaults --*/
 // Generated by charter-slides charter.py from the {cfg["name"]} template. \
 Edit the charter, then rebuild.
@@ -989,7 +1165,7 @@ $presentation-heading-font-weight: normal;
 $presentation-font-size-root: {px(geo["body_size"] * 0.8)};
 
 /*-- scss:rules --*/
-.reveal .slides section.slide.level2 > h2 {{ {box(c["title"])} \
+{eyebrow}.reveal .slides section.slide.level2 > h2 {{ {box(c["title"])} \
 display: flex; align-items: flex-end; font-size: {px(geo["title_size"])}; \
 line-height: 0.9; }}
 .reveal .slides section.slide.level2 {{ \
@@ -1170,6 +1346,11 @@ def reference(qmd):
     )
     p = Presentation(ext / "charter" / "reference-base.pptx")
     for m in p.slide_masters:
+        # pandoc copies the slide number only when the master shows it;
+        # templates often ship with it off (GANIL: sldNum="0")
+        hf = m._element.find(qn("p:hf"))
+        if hf is not None:
+            hf.attrib.pop("sldNum", None)
         for el in [m, *m.slide_layouts]:
             for ph in el.placeholders:
                 if ph.placeholder_format.type == PP_PLACEHOLDER.FOOTER:

@@ -86,7 +86,7 @@ Rebuilding a charter needs PowerPoint on macOS; writing decks does not.
 ```
 tools/              render steps, filters, styles, starter deck
 charters/iRIS/      template, brand file, built extension (build/)
-charters/TwinRISE/  template generator, fonts, logo, built extension (build/)
+charters/TwinRISE/  designer template, fonts, logos, built extension (build/)
 docs/               authoring and charter guides
 ```
 

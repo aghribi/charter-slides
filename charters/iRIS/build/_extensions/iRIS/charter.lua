@@ -23,6 +23,7 @@ local function charter_mark()
   end
 end
 local sync_steps = 0  -- clicks used by the last `.sync`, for the `.takeaway` after it
+local sync_at = {}  -- at[] of the last `.sync`, for a `.takeaway` with `point=k`
 local last_step = 0   -- last beamer overlay used on the slide, for a `.spotlight` after it
 local legend_id = 0   -- beamer: unique tikz names for `.sync` legends
 
@@ -240,7 +241,8 @@ end
 -- cropped out of it, in the left column under the points; `steps="b.png c.png"` adds frames after `fig`, one per
 -- click, before the next point). Each click shows the next point and swaps the figure;
 -- earlier points half-fade. A `.takeaway` after it
--- comes on the next click, at the bottom of the slide (on its own, it comes on the first click).
+-- comes on the next click, at the bottom of the slide (on its own, it comes on the first click);
+-- with `point=k`, it comes with point k.
 -- A `.spotlight` inside it, after point k, takes the click between point k and point k + 1.
 local function sync_points(div)
   local pts, spot, k = {}, nil, nil
@@ -314,6 +316,7 @@ local function sync(div)
   local at = sync_clicks(pts, k)
   local function click(i) return at[i] end
   sync_steps = at[n + 1]
+  sync_at = at
   last_step = sync_steps
   if quarto.doc.is_format("revealjs") then
     local text, figs = {}, {}
@@ -476,9 +479,15 @@ local function live(div)
 end
 
 local function takeaway(div)
+  local k = tonumber(div.attributes.point)
   local step = sync_steps + 1
+  if k and sync_at[k] then
+    step = sync_at[k] + 1
+  else
+    last_step = step
+  end
   sync_steps = 0
-  last_step = step
+  div.attributes.point = nil
   if quarto.doc.is_format("revealjs") then
     div.classes:insert("fragment")
     div.attributes["data-fragment-index"] = tostring(math.max(step - 1, 0))
@@ -627,7 +636,8 @@ local function record(doc)
         slides[#slides + 1] = { title = title, kind = "spotlight", label = label, paras = paras, after = k }
       end
     elseif b.t == "Div" and title and b.classes:includes("takeaway") then
-      slides[#slides + 1] = { title = title, kind = "takeaway", runs = runs(b.content) }
+      slides[#slides + 1] = { title = title, kind = "takeaway", runs = runs(b.content),
+                              point = tonumber(b.attributes.point) }
     elseif b.t == "Div" and title and b.classes:includes("spotlight") then
       local label, blocks = spotlight_parts(b)
       local paras = {}

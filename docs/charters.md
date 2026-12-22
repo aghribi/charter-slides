@@ -65,6 +65,18 @@ uv run ../../tools/charter.py build .
    ```
 
    Pandoc looks up these layout names: Title Slide, Title and Content, Section Header, Two Content, Comparison, Content with Caption, Blank.
+   An alias renames one template layout. A layout the template lacks is cloned from another, its body box split as in pandoc's reference:
+
+   ```yaml
+   clone:
+     Two Content:                # boxes in pt: content, content
+       from: Title and Content
+       boxes: [[43.2, 93.6, 309.6, 252], [367.2, 93.6, 309.6, 252]]
+     Comparison: {from: Title and Content, boxes: [text, content, text, content]}
+     Content with Caption: {from: Title and Content, boxes: [content, text]}
+   ```
+
+   `eyebrow: <palette name>` sets the colour of the title-slide label (default: secondary).
 5. Build, open `build/layouts.pdf`, check the roles against the pictures (layout names can be misleading), rebuild.
 6. Render the starter deck (`charter.py deck charters/<P> /tmp/test`) in all three formats and compare them slide by slide.
 
@@ -77,18 +89,21 @@ Per layout:
 |---|---|
 | `background: <palette name>` | solid background |
 | `remove: [shape names]` | delete shapes |
-| `width: {name: pt}`, `box: {name: [x, y, w, h]}` | move or resize (pt, 960 x 540 slide) |
+| `width: {name: pt}`, `box: {name: [x, y, w, h]}` | move or resize (pt, on the template's slide size) |
 | `align: {name: l\|ctr\|r}` | text alignment |
 | `font: {name: {size: pt, bold: true}}` | text size and weight |
 | `color: {name: <palette name>}` | text colour |
+| `anchor: {name: t\|ctr\|b}` | where the text sits in its box (beamer and revealjs put titles on the bottom of theirs) |
+| `placeholder: {name: kind}` | the type pandoc fills: `content`, `title`, `subtitle`, `date`, or `footer` (a static footer text becomes the footer placeholder, so the deck `footer:` fills it) |
 | `fade: {name: percent}` | picture opacity |
 | `add: [{x, y, w, h, fill: [c1, c2], radius}]` | bars, two-colour gradients, rounded pills |
 | `add: [{x, y, w, h, text, size, color}]` | static text |
 
 `master: {body_color: <palette name>}` recolours the body text.
 Shape names come from the layout (PowerPoint: Home, Arrange, Selection Pane).
+Where names repeat, `@title`, `@body` and `@body2` select the title and the first and second body placeholders.
 Restyle every layout pandoc uses, including Two Content, Comparison and Content with Caption.
-`charters/iRIS/charter.yml` is a full example.
+`charters/iRIS/charter.yml` and `charters/TwinRISE/charter.yml` are full examples.
 
 ## Check a render
 

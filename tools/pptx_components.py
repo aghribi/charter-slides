@@ -877,7 +877,7 @@ def title_slide(slide, data, geo, col, fonts):
             18,
             data["eyebrow"],
             12,
-            mix(col["secondary"], "FFFFFF", 0.75),
+            col.get("eyebrow") or mix(col["secondary"], "FFFFFF", 0.75),
             bold=True,
             upper=True,
             spacing=200,
@@ -919,6 +919,8 @@ def main(ddir):
         return
     cfg, brand, geo, ext = deck_charter(ddir)
     col = palette(brand)
+    if cfg.get("eyebrow"):
+        col["eyebrow"] = col[cfg["eyebrow"]]
     data = json.loads(data_file.read_text())
     prs = Presentation(pptx)
     fonts = template_fonts(prs)
