@@ -112,6 +112,8 @@ The one thing to remember.
 :::
 ```
 
+With `point=3`, the band comes with the third point of the `.sync` above it instead.
+
 **Points with a figure each** (one line per point; each click shows the next point and its figure)
 
 ```markdown

@@ -43,6 +43,7 @@ import yaml
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE, PP_PLACEHOLDER
+from pptx.oxml.ns import qn
 from pptx.util import Pt
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -1170,6 +1171,11 @@ def reference(qmd):
     )
     p = Presentation(ext / "charter" / "reference-base.pptx")
     for m in p.slide_masters:
+        # pandoc copies the slide number only when the master shows it;
+        # templates often ship with it off (GANIL: sldNum="0")
+        hf = m._element.find(qn("p:hf"))
+        if hf is not None:
+            hf.attrib.pop("sldNum", None)
         for el in [m, *m.slide_layouts]:
             for ph in el.placeholders:
                 if ph.placeholder_format.type == PP_PLACEHOLDER.FOOTER:

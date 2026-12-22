@@ -801,6 +801,8 @@ def draw_sync(slide, comp, body, col, fonts, ddir, take=None, spot=None):
             )
             pic.name = TAG + "legend"
     sg = spot() if spot else None
+    # `point=k` on the takeaway: it comes with point k
+    with_point = take.get("point") if take else None
     for k in range(1, len(items)):
         clicks += steps(k - 1)
         swap = (
@@ -812,11 +814,12 @@ def draw_sync(slide, comp, body, col, fonts, ddir, take=None, spot=None):
         if sg is not None and k == comp["spot"]:
             clicks.append([("in", sg)])
             leave = [("out", sg)]
+        band = [("in", tg)] if with_point == k + 1 else []
         clicks.append(
-            [("in", points[k]), ("dim", points[k - 1])] + swap + leave
+            [("in", points[k]), ("dim", points[k - 1])] + swap + leave + band
         )
     clicks += steps(len(items) - 1)
-    if take:
+    if take and not with_point:
         clicks.append([("in", tg), ("dim", points[-1])])
     timeline(slide, clicks)
 
