@@ -4,7 +4,6 @@ __pycache__/
 ~$*
 # deck outputs and render scratch
 build/
-!charters/*/build/
 _reference.pptx
 _components.json
 _diagrams/

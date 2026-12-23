@@ -6,7 +6,8 @@ One `slides.qmd` text file, three outputs in a project's graphical charter:
 - `slides.pdf` (Beamer, LaTeX)
 - `slides.html` (web slides, revealjs)
 
-Charters included: **iRIS** and **TwinRISE**.
+Charters live with their project, in the `slides/` folder of its brand repository:
+**TwinRISE** ([twinrise.brand](https://github.com/artifact-network/twinrise.brand)) and **iRIS** ([iris.brand](https://github.com/artifact-network/iris.brand)).
 Built on [Quarto](https://quarto.org).
 
 ## Install
@@ -22,16 +23,17 @@ Three tools, once per computer, and one optional.
 
 Then the fonts of the charter you use:
 
-- **TwinRISE:** install every `.ttf` in [`charters/TwinRISE/fonts/`](charters/TwinRISE/fonts) (double-click, Install).
+- **TwinRISE:** Schibsted Grotesk, the `.ttf` files of `fonts/` in the TwinRISE brand kit release archive (double-click, Install).
 - **iRIS:** Arial, plus Arial Nova Cond for PowerPoint (ships with Microsoft 365).
 
-Get this repository:
+Get this repository and the brand repository of your project:
 
 ```sh
 git clone https://github.com/aghribi/charter-slides.git
+git clone https://github.com/artifact-network/twinrise.brand.git twinrise-brand   # or https://github.com/artifact-network/iris.brand.git iris-brand
 ```
 
-or download the ZIP from the green **Code** button on GitHub.
+or download the ZIPs from the green **Code** button on GitHub.
 
 Check the install:
 
@@ -47,13 +49,13 @@ Without rsvg-convert, diagrams and icons are drawn by a Python package that uv f
 From the repository folder:
 
 ```sh
-uv run tools/charter.py deck charters/TwinRISE ../my-talk
+uv run tools/charter.py deck ../twinrise-brand/slides ../my-talk
 cd ../my-talk
 quarto render slides.qmd
 ```
 
 - The first command creates `my-talk/` with a starter `slides.qmd`, its figures and the charter.
-  Use `charters/iRIS` for an iRIS deck.
+  Use `../iris-brand/slides` for an iRIS deck.
 - The render writes `build/slides.pptx`, `build/slides.pdf` and `build/slides.html`.
 - One format only: `quarto render slides.qmd --to TwinRISE-pptx` (or `-beamer`, `-revealjs`).
 - Live preview of the web slides while editing: `quarto preview slides.qmd --to TwinRISE-revealjs`.
@@ -70,8 +72,8 @@ Open the starter deck in all three formats before writing: it shows each buildin
 ## Update a deck after a charter change
 
 ```sh
-git pull
-uv run tools/charter.py deck charters/TwinRISE ../my-talk
+git -C ../twinrise-brand pull
+uv run tools/charter.py deck ../twinrise-brand/slides ../my-talk
 ```
 
 This refreshes the charter inside the deck and keeps `slides.qmd`.
@@ -84,16 +86,11 @@ Rebuilding a charter needs PowerPoint on macOS; writing decks does not.
 ## Layout
 
 ```
-tools/              render steps, filters, styles, starter deck
-charters/iRIS/      template, brand file, built extension (build/)
-charters/TwinRISE/  designer template, fonts, logos, built extension (build/)
-docs/               authoring and charter guides
+tools/   render steps, filters, styles, starter deck
+docs/    authoring and charter guides
 ```
 
 ## Licences
 
 - Code (`tools/`): MIT, see [LICENSE](LICENSE).
-- Charters: logos and templates belong to the iRIS and TwinRISE projects; use them for project communication only.
-  The EU emblem follows the [EU emblem rules](https://commission.europa.eu/funding-tenders/managing-your-project/communicating-and-raising-eu-visibility_en).
-- Fonts in `charters/TwinRISE/fonts/`: SIL Open Font License 1.1 (licence files alongside).
 - Vendored: revealjs pointer plugin ([quarto-ext/pointer](https://github.com/quarto-ext/pointer), MIT); icons from [lucide](https://lucide.dev) (ISC) and [Simple Icons](https://simpleicons.org) (CC0).

@@ -3,7 +3,8 @@
 A charter turns a project's PowerPoint template into a Quarto format extension.
 The template is the source of truth: PowerPoint draws its layouts into the backgrounds of the PDF and web slides, and its placeholder boxes set where titles, body and footer sit in all three formats.
 
-Writing decks needs only the built charter (`charters/<P>/build/`), committed in this repository.
+A charter is a folder, kept in the project's own repository (TwinRISE and iRIS: `slides/` of their brand repository).
+Writing decks needs only the built charter (`<charter>/build/`), committed with it.
 Rebuilding a charter needs:
 
 - macOS with Microsoft PowerPoint (it renders the backgrounds)
@@ -13,7 +14,7 @@ Rebuilding a charter needs:
 ## Files
 
 ```
-charters/<P>/
+<charter>/
   charter.yml        name, template, layout roles, aliases, font fallbacks, restyle
   _brand.yml         colours, fonts, logo (Quarto brand format)
   <template>.pptx    the project template
@@ -25,24 +26,17 @@ charters/<P>/
 ## Rebuild
 
 ```sh
-uv run tools/charter.py build charters/iRIS
+uv run tools/charter.py build <charter>
 ```
 
 PowerPoint may ask once per folder for file access: click Grant Access.
 Then refresh each deck with `charter.py deck`.
 
-TwinRISE has no official template: `charters/TwinRISE/make_template.py` writes `TwinRISE-template.pptx` from the TwinRISE graphic charter.
-After a change to it:
-
-```sh
-cd charters/TwinRISE
-uv run make_template.py
-uv run ../../tools/charter.py build .
-```
+TwinRISE: `uv run twinrise-brand slides <charter-slides clone>` in its brand repository (it copies `brand.yml` to `slides/_brand.yml` first).
 
 ## Add a project
 
-1. Make `charters/<P>/` and copy the project's pptx template into it, unmodified.
+1. Make the charter folder in the project's repository and copy the project's pptx template into it, unmodified.
 2. Read the colours and fonts from the template's master and layouts (PowerPoint: View, Slide Master).
    Templates often keep the stock Office theme and set the real colours on the shapes.
 3. Write `_brand.yml` (copy one from another charter and change the values).
@@ -78,7 +72,7 @@ uv run ../../tools/charter.py build .
 
    `eyebrow: <palette name>` sets the colour of the title-slide label (default: secondary).
 5. Build, open `build/layouts.pdf`, check the roles against the pictures (layout names can be misleading), rebuild.
-6. Render the starter deck (`charter.py deck charters/<P> /tmp/test`) in all three formats and compare them slide by slide.
+6. Render the starter deck (`charter.py deck <charter> /tmp/test`) in all three formats and compare them slide by slide.
 
 ## Restyle without touching the template
 
@@ -103,7 +97,7 @@ Per layout:
 Shape names come from the layout (PowerPoint: Home, Arrange, Selection Pane).
 Where names repeat, `@title`, `@body` and `@body2` select the title and the first and second body placeholders.
 Restyle every layout pandoc uses, including Two Content, Comparison and Content with Caption.
-`charters/iRIS/charter.yml` and `charters/TwinRISE/charter.yml` are full examples.
+`slides/charter.yml` of [iris.brand](https://github.com/artifact-network/iris.brand) and [twinrise.brand](https://github.com/artifact-network/twinrise.brand) are full examples.
 
 ## Check a render
 
