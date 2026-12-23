@@ -213,12 +213,13 @@ if links.exists():
                     f"no slide titled {title!r}: its links would be dropped",
                 )
             )
+        # Icons sit in tools/icons in charter-slides, and in the
+        # extension folder (one level up) in a deck.
+        here = pathlib.Path(__file__).parent
         for kind, *_ in items:
-            if (
-                kind != "ref"
-                and not (
-                    pathlib.Path(__file__).parent / "icons" / f"{kind}.svg"
-                ).exists()
+            if kind != "ref" and not any(
+                (d / "icons" / f"{kind}.svg").exists()
+                for d in (here, here.parent)
             ):
                 findings.append(
                     ("HIGH", "links.yml", f"{title!r}: unknown kind {kind!r}")
