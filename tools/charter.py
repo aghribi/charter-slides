@@ -1424,6 +1424,14 @@ def deck(cdir, ddir):
     hook(proj, "post-render", f"uv run {tools}/pptx_links.py", "pptx_links.py")
     conf["charter"] = f"_extensions/{cfg['name']}"
     q.write_text(yaml.safe_dump(conf, sort_keys=False))
+    # `quarto render --profile single --to <P>-revealjs`: one HTML file
+    # with everything inside, for a page that shows the deck in a frame.
+    # Quarto refuses the chalkboard in it; math stays as text, with no
+    # script fetched from a CDN.
+    (ddir / "_quarto-single.yml").write_text(yaml.safe_dump({
+        "format": {f"{cfg['name']}-revealjs": {
+            "embed-resources": True, "chalkboard": False,
+            "html-math-method": "plain"}}}, sort_keys=False))
     print(
         f"{cfg['name']} extension installed in {dst}; formats: "
         f"{cfg['name']}-pptx, {cfg['name']}-beamer, {cfg['name']}-revealjs"

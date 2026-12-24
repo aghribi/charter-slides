@@ -62,6 +62,9 @@ quarto render slides.qmd
 
 The deck folder is self-contained: copy or zip it, it renders on any computer with the three tools.
 To share the web slides, share the whole `build/` folder (the HTML needs `slides_files/` and `_extensions/`).
+One HTML file with everything inside (for the TwinRISE intranet meeting screen, or a mail):
+`quarto render slides.qmd --profile single --to TwinRISE-revealjs --output slides_single.html`.
+It has no chalkboard (Quarto refuses it in a single file); the pointer stays.
 
 Open the starter deck in all three formats before writing: it shows each building block.
 
