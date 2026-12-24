@@ -36,6 +36,7 @@ from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_LINE
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.oxml.ns import qn
 from pptx.oxml import parse_xml
 from pptx.util import Pt
 
@@ -329,6 +330,12 @@ def draw_prim(g, p, ox, oy, fonts):
         fb.add_line_segments(pts[1:], close=closed)
         r = fb.convert_to_shape()
         r.name = TAG + "line"
+        # a straight vertical or horizontal line has a path of width or
+        # height 0, which PowerPoint refuses (repair dialog)
+        for path in r._element.iter(qn("a:path")):
+            for k in ("w", "h"):
+                if path.get(k) == "0":
+                    path.set(k, "1")
         r.shadow.inherit = False
         if closed:
             r.fill.solid()
