@@ -187,9 +187,10 @@ local function grid_list(div, kind)
   return pandoc.BulletList(items)
 end
 
--- pptx and beamer: two tables side by side, deliverables and milestones; pandoc sets tables in small type
+-- pptx and beamer: two tables side by side, deliverables and milestones (one table when
+-- the timeline holds one kind only); pandoc sets tables in small type
 local function timeline_columns(evs)
-  local cols = {}
+  local tables = {}
   for _, ms in ipairs({ false, true }) do
     local rows = {}
     for _, e in ipairs(evs) do
@@ -197,8 +198,14 @@ local function timeline_columns(evs)
         rows[#rows + 1] = { { pandoc.Plain({ pandoc.Strong(e.id), pandoc.Space(), pandoc.Str(e.title) }) }, { pandoc.Plain({ pandoc.Str("M" .. e.m) }) } }
       end
     end
-    local head = { { pandoc.Plain({ pandoc.Str(ms and "Milestone" or "Deliverable") }) }, { pandoc.Plain({ pandoc.Str("Month") }) } }
-    local tbl = pandoc.utils.from_simple_table(pandoc.SimpleTable({}, { pandoc.AlignLeft, pandoc.AlignRight }, { 0, 0 }, head, rows))
+    if #rows > 0 then
+      local head = { { pandoc.Plain({ pandoc.Str(ms and "Milestone" or "Deliverable") }) }, { pandoc.Plain({ pandoc.Str("Month") }) } }
+      tables[#tables + 1] = pandoc.utils.from_simple_table(pandoc.SimpleTable({}, { pandoc.AlignLeft, pandoc.AlignRight }, { 0, 0 }, head, rows))
+    end
+  end
+  if #tables < 2 then return pandoc.Div(tables) end
+  local cols = {}
+  for _, tbl in ipairs(tables) do
     cols[#cols + 1] = pandoc.Div({ tbl }, pandoc.Attr("", { "column" }, { width = "50%" }))
   end
   return pandoc.Div(cols, pandoc.Attr("", { "columns" }))
