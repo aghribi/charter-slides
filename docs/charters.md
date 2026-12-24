@@ -71,6 +71,7 @@ TwinRISE: `uv run twinrise-brand slides <charter-slides clone>` in its brand rep
    ```
 
    `eyebrow: <palette name>` sets the colour of the title-slide label (default: secondary).
+   `lead_marks: [{image: <file>, box: [x, y, w, h]}]` draws a logo's dark-ground version over the `.lead` backgrounds, at its box in pt (path relative to the charter folder). Use it for a logo whose text keeps its colour on the dark ground, such as the EU emblem.
 5. Build, open `build/layouts.pdf`, check the roles against the pictures (layout names can be misleading), rebuild.
 6. Render the starter deck (`charter.py deck <charter> /tmp/test`) in all three formats and compare them slide by slide.
 

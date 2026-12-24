@@ -644,12 +644,15 @@ LEADS = {
 }  # dark ground of each; lead2 for a lead right after another
 
 
-def write_lead(brand, out):
+def write_lead(brand, out, marks=()):
     """`## Title {.lead}`, the first slide of a project or part, in
     reverse contrast: the content background with its paper turned to a
     dark ground (foreground colour, or primary for lead2) and its dark
     marks (logo text) to paper; coloured marks keep their colour. Two
-    grounds, so two project slides in a row differ."""
+    grounds, so two project slides in a row differ. `marks`: (image,
+    box in pt) pairs drawn over the result on a plain patch of the
+    ground, for a logo whose dark-ground version is a separate file
+    (the EU emblem: its blue text stays blue, unreadable on indigo)."""
     import numpy as np
     from PIL import Image
 
@@ -677,9 +680,25 @@ def write_lead(brand, out):
         grey = rgb(ground) + t * (
             paper - rgb(ground)
         )  # paper -> ground, ink -> paper
-        Image.fromarray(
+        lead = Image.fromarray(
             np.clip(w * im + (1 - w) * grey, 0, 255).astype("uint8")
-        ).save(out / f"{name}.png")
+        )
+        k = lead.width / 720  # px per pt: slides are 720 x 405 pt
+        for src, (x, y, bw, bh) in marks:
+            box = [round(v * k) for v in (x, y, x + bw, y + bh)]
+            lead.paste(tuple(int(v) for v in rgb(ground)), box)
+            logo = Image.open(src).convert("RGBA")
+            logo = logo.crop(logo.getbbox())
+            logo.thumbnail((box[2] - box[0], box[3] - box[1]))
+            lead.paste(logo, (box[0], box[1] + (box[3] - box[1]
+                                                - logo.height) // 2), logo)
+        lead.save(out / f"{name}.png")
+
+
+def lead_marks(cdir, cfg):
+    """`lead_marks:` of charter.yml: [{image, box}], image relative to
+    the charter folder, box [x, y, w, h] in pt."""
+    return [(cdir / m["image"], m["box"]) for m in cfg.get("lead_marks", [])]
 
 
 def pptx2pdf(src, dst):
@@ -1315,7 +1334,7 @@ def build(cdir):
     save_reference(p, bundle / "reference-base.pptx")
     render_backgrounds(p, layouts, cfg, ext / "backgrounds")
     write_mark(layouts, cfg, ext / "backgrounds")
-    write_lead(brand, ext / "backgrounds")
+    write_lead(brand, ext / "backgrounds", lead_marks(cdir, cfg))
     render_layout_sheet(cdir, cfg, brand, out)
     write_beamer(cfg, brand, geo, ext)
     write_scss(cfg, brand, geo, ext)
@@ -1465,14 +1484,12 @@ if __name__ == "__main__":
     elif a.cmd == "deck":
         deck(a.charter.resolve(), a.deck.resolve())
     elif a.cmd == "lead":
-        cfg, brand = load(a.charter.resolve())
+        cdir = a.charter.resolve()
+        cfg, brand = load(cdir)
         write_lead(
             brand,
-            a.charter.resolve()
-            / "build"
-            / "_extensions"
-            / cfg["name"]
-            / "backgrounds",
+            cdir / "build" / "_extensions" / cfg["name"] / "backgrounds",
+            lead_marks(cdir, cfg),
         )
     else:
         reference(a.qmd.resolve())
