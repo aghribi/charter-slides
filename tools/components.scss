@@ -30,7 +30,7 @@ $comp-text: mix($body-color, #ffffff, 78%);  // secondary text: tile labels, car
 .reveal ul > li::marker { color: $brand-secondary; }
 .reveal ul, .reveal ol { margin-left: 1em; }
 .reveal li + li { margin-top: 0.35em; }
-.reveal table { font-size: 0.6em; border-collapse: collapse; }
+.reveal table { font-size: 0.75em; border-collapse: collapse; }
 .reveal table th { background: $comp-tint; color: $brand-primary; border-bottom: 2px solid $brand-secondary; }
 .reveal table td, .reveal table th { padding: 0.35em 0.7em; }
 .reveal table tr + tr td { border-top: 1px solid $comp-line; }
