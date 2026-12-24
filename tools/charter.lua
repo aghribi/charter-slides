@@ -203,7 +203,7 @@ local function timeline_columns(evs)
       tables[#tables + 1] = pandoc.utils.from_simple_table(pandoc.SimpleTable({}, { pandoc.AlignLeft, pandoc.AlignRight }, { 0, 0 }, head, rows))
     end
   end
-  if #tables < 2 then return pandoc.Div(tables) end
+  if #tables < 2 then return tables[1] or {} end
   local cols = {}
   for _, tbl in ipairs(tables) do
     cols[#cols + 1] = pandoc.Div({ tbl }, pandoc.Attr("", { "column" }, { width = "50%" }))
