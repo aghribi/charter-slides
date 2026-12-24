@@ -1428,10 +1428,16 @@ def deck(cdir, ddir):
     # with everything inside, for a page that shows the deck in a frame.
     # Quarto refuses the chalkboard in it; math stays as text, with no
     # script fetched from a CDN.
+    single = {"embed-resources": True, "chalkboard": False,
+              "html-math-method": "plain"}
     (ddir / "_quarto-single.yml").write_text(yaml.safe_dump({
-        "format": {f"{cfg['name']}-revealjs": {
-            "embed-resources": True, "chalkboard": False,
-            "html-math-method": "plain"}}}, sort_keys=False))
+        "format": {f"{cfg['name']}-revealjs": single}}, sort_keys=False))
+    # `--profile embed`: the same file for a host page with its own
+    # frame: no title slide, charter backgrounds or footer, transparent
+    # ground, `{.noembed}` slides left out (charter.lua).
+    (ddir / "_quarto-embed.yml").write_text(yaml.safe_dump({
+        "format": {f"{cfg['name']}-revealjs": single | {
+            "charter-embed": True}}}, sort_keys=False))
     print(
         f"{cfg['name']} extension installed in {dst}; formats: "
         f"{cfg['name']}-pptx, {cfg['name']}-beamer, {cfg['name']}-revealjs"

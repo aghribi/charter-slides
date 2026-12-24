@@ -62,9 +62,15 @@ quarto render slides.qmd
 
 The deck folder is self-contained: copy or zip it, it renders on any computer with the three tools.
 To share the web slides, share the whole `build/` folder (the HTML needs `slides_files/` and `_extensions/`).
-One HTML file with everything inside (for the TwinRISE intranet meeting screen, or a mail):
+One HTML file with everything inside (for a website, Indico or a mail):
 `quarto render slides.qmd --profile single --to TwinRISE-revealjs --output slides_single.html`.
 It has no chalkboard (Quarto refuses it in a single file); the pointer stays.
+The same file for a page with its own frame, such as the TwinRISE intranet meeting screen:
+`quarto render slides.qmd --profile embed --to TwinRISE-revealjs --output slides_embed.html`.
+It has no title slide, charter backgrounds or footer, and a transparent ground;
+slides marked `## Slide title {.noembed}` are left out.
+PDF of the web slides: `npx -y decktape@3 reveal --pause 3000 --size 1600x900 slides_single.html slides.pdf`
+(the pause lets the entrance animations finish).
 
 Open the starter deck in all three formats before writing: it shows each building block.
 

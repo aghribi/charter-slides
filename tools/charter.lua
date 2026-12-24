@@ -15,6 +15,9 @@ local bg_rel = ext_rel(bg)
 -- (with "cover" a 16:10 screen crops the template's sides, logo included)
 
 local footer = ""
+-- `charter-embed: true` (profile `embed`): the slides inside a host page that has its own frame (a meeting
+-- screen): no title slide, backgrounds, footer or lead tint; `## Title {.noembed}` slides left out
+local embed = false
 
 -- the template mark (backgrounds/mark.*), nil when the charter has none
 local function charter_mark()
@@ -46,6 +49,13 @@ end
 -- `eyebrow:` in the front matter: a short label above the title on the title slide
 function Meta(meta)
   footer = meta.footer and pandoc.utils.stringify(meta.footer) or ""
+  embed = meta["charter-embed"] == true and quarto.doc.is_format("revealjs")
+  if embed then
+    meta.pagetitle = meta.pagetitle or (meta.title and pandoc.utils.stringify(meta.title))
+    for _, k in ipairs({ "title", "subtitle", "author", "institute", "date", "eyebrow" }) do meta[k] = nil end
+    meta.contents = false
+    return meta
+  end
   local eyebrow = meta.eyebrow and pandoc.utils.stringify(meta.eyebrow)
   if quarto.doc.is_format("revealjs") then
     if eyebrow and meta.title then
@@ -82,7 +92,7 @@ function Header(h)
     h.content:insert(1, pandoc.RawInline("latex", "\\only<1>{\\brandlead{" .. h.attributes.lead .. ".png}\\color{white}}"))
     return h
   end
-  if not quarto.doc.is_format("revealjs") or h.attributes["background-image"] then return nil end
+  if embed or not quarto.doc.is_format("revealjs") or h.attributes["background-image"] then return nil end
   local role = role_of(h)
   if role then
     h.attributes["background-image"] = bg_rel .. "/" .. role .. ".png"
@@ -697,7 +707,7 @@ local function foot(n)
 end
 
 function Pandoc(doc)
-  if not quarto.doc.is_format("revealjs") then return nil end
+  if embed or not quarto.doc.is_format("revealjs") then return nil end
   local out, n = {}, 1  -- the title slide is number 1, as in the pptx
   for _, b in ipairs(doc.blocks) do
     if b.t == "Header" and b.level <= 2 then
@@ -779,5 +789,27 @@ local function in_sync(div)
   return div
 end
 
-return { { Meta = Meta }, { Pandoc = lead_variants }, { Pandoc = contents }, { Pandoc = record }, { Div = in_sync }, { Header = Header, Div = Div },
+-- embed: drop the `.noembed` slides, turn `.lead` slides into plain ones, let the host page show through
+local EMBED_CSS = "<style>html, body, .reveal, .reveal .backgrounds, .reveal .slide-background { background: transparent !important; }"
+  .. " .reveal .progress, .reveal .controls { display: none !important; }"
+  .. " .reveal .slides section.slide.level2:not([style*=\"display: none\"]) { padding-bottom: 20px; }</style>"
+
+local function embed_trim(doc)
+  if not embed then return nil end
+  local out, skip = {}, false
+  for _, b in ipairs(doc.blocks) do
+    if b.t == "Header" and b.level <= 2 then
+      skip = b.classes:includes("noembed")
+      if not skip then
+        b.classes = b.classes:filter(function (c) return c ~= "lead" end)
+      end
+    end
+    if not skip then out[#out + 1] = b end
+  end
+  out[#out + 1] = pandoc.RawBlock("html", EMBED_CSS)
+  doc.blocks = out
+  return doc
+end
+
+return { { Meta = Meta }, { Pandoc = embed_trim }, { Pandoc = lead_variants }, { Pandoc = contents }, { Pandoc = record }, { Div = in_sync }, { Header = Header, Div = Div },
          { Pandoc = logo }, { Pandoc = lead_tints }, { Pandoc = Pandoc } }

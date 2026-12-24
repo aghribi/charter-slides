@@ -32,6 +32,7 @@ format:
 | `## Slide title {.plain}` | content slide on the plain background |
 | `## Slide title {.lead}` | first slide of a part, reversed colours: one `.lead` sentence, optionally one photo |
 | `## Slide title {.nocontents}` | kept off the contents slide |
+| `## Slide title {.noembed}` | left out of the `embed` render (a host page that shows only part of the deck) |
 
 The contents slide after the title is generated from the `#` and `##` headings: never write one.
 
