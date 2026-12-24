@@ -30,7 +30,7 @@ format:
 | `# Part name` | section divider (dark) |
 | `## Slide title` | content slide |
 | `## Slide title {.plain}` | content slide on the plain background |
-| `## Slide title {.lead}` | first slide of a part, reversed colours, one sentence |
+| `## Slide title {.lead}` | first slide of a part, reversed colours: one `.lead` sentence, optionally one photo |
 | `## Slide title {.nocontents}` | kept off the contents slide |
 
 The contents slide after the title is generated from the `#` and `##` headings: never write one.

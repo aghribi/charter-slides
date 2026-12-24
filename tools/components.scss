@@ -13,10 +13,10 @@ $comp-text: mix($body-color, #ffffff, 78%);  // secondary text: tile labels, car
 .reveal .slides section.present .comp-anim > * { animation: comp-rise 0.5s ease-out both; animation-delay: calc(0.15s + var(--i, 0) * 0.12s); }
 @media (prefers-reduced-motion: reduce) { .reveal .slides section.present .comp-anim > *, .reveal .slides section.present .timeline * { animation: none; } }
 
-// content flows from the body box top; tiles sit at its bottom. reveal writes display:none inline on far slides, keep those hidden
+// content flows from the body box top; tiles, steps and the timeline sit centred in the space left. reveal writes display:none inline on far slides, keep those hidden
 .reveal .slides section.slide.level2:not([style*="display: none"]) { display: flex !important; flex-direction: column; padding-bottom: 110px; }
 .reveal .slides section.slide.level2 > * { flex: none; }
-.reveal .slides section.slide.level2 > .tiles { margin-top: auto; }
+.reveal .slides section.slide.level2 > :is(.tiles, .steps, .timeline) { margin-top: auto; margin-bottom: auto; }
 // title slide label set by `eyebrow:` (charter.lua puts it inside the title)
 .reveal .eyebrow { display: block; font-family: $font-family-sans-serif; font-size: 0.22em; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: mix($brand-secondary, #ffffff, 75%); margin-bottom: 0.45em; line-height: 1.2; }
 // several authors: the institute Quarto attaches to the first one goes after the last
@@ -44,7 +44,7 @@ $comp-text: mix($body-color, #ffffff, 78%);  // secondary text: tile labels, car
 
 // tiles: big numbers with a label
 .reveal .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0.5em; margin: 0.8em 0 0.4em; }
-.reveal .tile { background: $comp-tint; border-left: 0.3em solid $brand-secondary; border-radius: 0 0.4em 0.4em 0; padding: 0.9em 1em; font-size: 0.75em; line-height: 1.35; color: $comp-text; }
+.reveal .tile { background: $comp-tint; border-left: 0.3em solid $brand-secondary; border-radius: 0 0.4em 0.4em 0; padding: 0.9em 1em; font-size: 0.95em; line-height: 1.35; color: $comp-text; }
 .reveal .tile p { margin: 0; }
 .reveal .tile .num { display: block; font-family: $presentation-heading-font; font-weight: 600; font-size: 3em; line-height: 1; color: $brand-primary; margin-bottom: 0.3em; white-space: nowrap; }
 
@@ -80,7 +80,7 @@ $comp-text: mix($body-color, #ffffff, 78%);  // secondary text: tile labels, car
 .reveal .step:not(:last-child)::after { content: ""; position: absolute; right: -1.05em; top: 50%; border: 0.45em solid transparent; border-left: 0.6em solid $brand-secondary; transform: translateY(-50%); }
 
 // timeline: months on an axis, deliverables above, milestones below (HTML written by charter.lua)
-.reveal .timeline { position: relative; height: 560px; margin-top: 0; font-size: 0.66em; container-type: inline-size; }
+.reveal .timeline { position: relative; height: 480px; margin-top: 0; font-size: 0.8em; container-type: inline-size; }
 .reveal .timeline .axis { position: absolute; left: 0; right: 0; top: 50%; height: 4px; background: $brand-primary; transform-origin: left; }
 .reveal .slides section.present .timeline .axis { animation: comp-grow 0.7s ease-out both; }
 .reveal .slides section.present .timeline .ev { animation: comp-rise 0.45s ease-out both; animation-delay: calc(0.4s + var(--i, 0) * 0.1s); }
@@ -153,7 +153,7 @@ $comp-text: mix($body-color, #ffffff, 78%);  // secondary text: tile labels, car
 .reveal .sync-fig.framed img, .reveal .sync-legend.framed img { border: 1px solid $comp-line; box-sizing: border-box; }
 .reveal .sync-credit { font-size: 0.4em; font-style: italic; color: $comp-muted; margin-top: 0.25em; }
 // .takeaway: the slide's message, last, at the bottom
-.reveal .takeaway { margin-top: auto; margin-bottom: 0.3em; background: $comp-tint; border-left: 6px solid $brand-secondary; color: $brand-primary; font-weight: 600; font-size: 0.72em; line-height: 1.3; padding: 0.4em 0.8em; }
+.reveal .takeaway { margin-top: auto; margin-bottom: 0.3em; background: $comp-tint; border-left: 6px solid $brand-secondary; color: $brand-primary; font-weight: 600; font-size: 0.85em; line-height: 1.3; padding: 0.4em 0.8em; }
 .reveal .takeaway p { margin: 0; }
 
 // .spotlight (charter.lua): on its click the slide fades under a white veil and the card grows from the link
