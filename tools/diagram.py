@@ -605,8 +605,26 @@ def needs_frame(path, bg):
     return same < 0.9 * len(opaque)
 
 
+INCLUDE = re.compile(r"\{\{<\s*include\s+(\S+)\s*>\}\}")
+
+
+def deck_text(path, seen):
+    """A .qmd with the files it pulls in through Quarto includes
+    (paths relative to the including file), each read once."""
+    path = path.resolve()
+    if path in seen or not path.exists():
+        return ""
+    seen.add(path)
+    text = path.read_text()
+    return text + "".join(
+        "\n" + deck_text(path.parent / inc, seen)
+        for inc in INCLUDE.findall(text)
+    )
+
+
 def deck_specs(ddir):
-    text = "\n".join(q.read_text() for q in ddir.glob("*.qmd"))
+    seen = set()
+    text = "\n".join(deck_text(q, seen) for q in ddir.glob("*.qmd"))
     return (
         re.findall(r'\.diagram[^}]*\bsrc="([^"]+)"', text),
         set(re.findall(r'\bicon="([a-z0-9-]+)"', text)),

@@ -45,7 +45,20 @@ ap.add_argument(
 )
 a = ap.parse_args()
 
-text = a.qmd.read_text()
+def expand(path, seen=()):
+    """The source with Quarto includes put in place (paths relative to
+    the including file), as Quarto renders it."""
+    path = path.resolve()
+    if path in seen:
+        return ""
+    return re.sub(
+        r"\{\{<\s*include\s+(\S+)\s*>\}\}",
+        lambda i: expand(path.parent / i.group(1), (*seen, path)),
+        path.read_text(),
+    )
+
+
+text = expand(a.qmd)
 m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
 fm, body = (
     (yaml.safe_load(m.group(1)) or {}, text[m.end() :]) if m else ({}, text)
