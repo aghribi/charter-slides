@@ -760,7 +760,8 @@ local function lead_tints(doc)
     out[#out + 1] = b
     if b.t == "Header" and b.attributes.lead then
       any = true
-      out[#out + 1] = pandoc.RawBlock("html", '<div class="lead-tint" style="background-image: url(\'' .. bg_rel .. "/" .. b.attributes.lead .. '.png\')"></div>')
+      -- an <img>, not a CSS url(): embed-resources inlines img sources only, and a framing CSP blocks the file
+      out[#out + 1] = pandoc.RawBlock("html", '<div class="lead-tint"><img src="' .. bg_rel .. "/" .. b.attributes.lead .. '.png" alt=""></div>')
     end
   end
   if any then out[#out + 1] = pandoc.RawBlock("html", LEAD_JS) end
