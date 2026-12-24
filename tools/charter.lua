@@ -65,7 +65,7 @@ function Meta(meta)
     quarto.doc.include_text("in-header", table.concat({
       "\\def\\brandbgdir{" .. bg_rel .. "}",
       "\\usepackage{" .. ext_rel(quarto.utils.resolve_path("beamerthemecharter")) .. "}",
-      "\\renewcommand\\brandfooter{" .. footer .. "}",
+      "\\renewcommand\\brandfooter{" .. tex_esc(footer) .. "}",
       eyebrow and ("\\def\\brandeyebrow{" .. tex_esc(eyebrow) .. "}") or "",
       title_bg and ("\\def\\brandtitlebg{" .. title_bg .. "}") or "",
     }, "\n"))
